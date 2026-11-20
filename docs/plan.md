@@ -23,6 +23,26 @@ Versão 1 · 20/11/2026 · status: proposta, aguardando aprovação de orçament
 - **Domingo ambíguo:** "domingo da semana que vem" (dito numa quarta) virou dia 19 para o agente, enquanto o operador queria dizer 26. No Brasil a semana costuma começar no domingo. Domingos fora da semana atual agora viram "dia N" (teste incluído).
 - **Efeito eco (a medir):** o simulador lê as respostas do agente e pode copiar formas perturbadas.
 
+## 0.2 Piloto 2 (20/11) — agente z-ai/glm-5.3-flash, simulador gpt-4.1-mini, airline pt, 50 tarefas, k=1
+
+**É piloto: um modelo, um trial, só airline. Nada aqui é resultado do artigo.**
+
+| | standard | full |
+|---|---|---|
+| Recompensa média | 0,78 | 0,76 |
+| Diferença pareada (bootstrap 95%) | | −0,02 [−0,12; +0,08] |
+| Tarefas que mudaram de resultado | | 7 de 50 (4 pioraram, 3 melhoraram) |
+| Turnos do cliente (média) | 5,8 | 7,1 |
+| Escritas inesperadas | 13 | 13 |
+
+- **O7:** disparou em 50/50; o agente usou o ID errado em alguma chamada em 40/50, **em nenhuma escrita**. Ele consulta, recebe erro, pergunta e se recupera.
+- **O5** (14 tarefas): 0,71 → 0,57. **O6** (20 tarefas): 0,75 → 0,60. Amostras pequenas, sem conclusão.
+- **Falhas só no "full"** (tarefas 9, 10, 20, 32): o agente resolveu corretamente todas as datas relativas; as falhas vieram de escolha de voo e transferência. Atribuição incerta.
+- **Eco:** 7 turnos do simulador repetiram uma forma perturbada, em 5/50 conversas.
+- **Custo real:** US$ 0,87 por 100 conversas (US$ 0,0087/conversa, acima dos 0,0065 estimados). → Rodada principal com GLM ≈ **US$ 23**.
+- **Poder (aproximado, McNemar com 14% de discordância):** 164 tarefas × k=1 detectam ≈ 8 pp; com k=4, estimativa de ≈ 5–6 pp. Efeitos menores que isso não serão detectáveis com o desenho atual.
+- **Implicação para o artigo:** se o efeito agregado for pequeno, a contribuição principal tende a ser *onde* o erro aparece (O5/O6 nas tarefas elegíveis, custo em turnos do O7) e não uma queda geral grande.
+
 ## 1. Pergunta, tese e contribuições
 
 **Pergunta:** quando o cliente escreve em PT-BR informal, os agentes com ferramentas erram mais, e esse erro aparece na **ação** (argumento errado, gravação errada no banco) ou só no texto?
@@ -60,6 +80,7 @@ Condições: `formal` (sem operador), `surface` (O1–O4), `inference` (O5–O7)
 | Papel | Modelo | Preço |
 |---|---|---|
 | Simulador de cliente (fixo) | openai/gpt-4.1-mini | 0,40 / 1,60 |
+| Agente (mais barato, escolhido pelo Julio) | z-ai/glm-5.3-flash (versão fixa, não o atalho `glm-flash-latest`) | 0,04 / 0,078 |
 | Agente | openai/gpt-4.1-mini | 0,40 / 1,60 |
 | Agente | openai/gpt-5-mini | 0,25 / 2,00 |
 | Agente | anthropic/claude-haiku-5.5 | 0,10 / 0,50 |
@@ -99,7 +120,7 @@ Um modelo brasileiro (ex.: Sabiá, da Maritaca) seria valioso, mas **não está 
 
 ## 3. Orçamento (estimativa grosseira, a confirmar no piloto 2)
 
-Base medida em 20/11: gpt-4.1-mini como agente e simulador, juiz gpt-5-mini ≈ **US$ 0,014 por conversa**. Modelos de agente mais caros multiplicam só a parte do agente. A tabela abaixo usava US$ 0,02 e continua uma estimativa conservadora.
+Base medida em 20/11: gpt-4.1-mini como agente e simulador, juiz gpt-5-mini ≈ **US$ 0,014 por conversa**. Com **glm-5.3-flash como agente** ≈ **US$ 0,0065 por conversa** (o resto é simulador + juiz). Rodada principal completa com o GLM (4 condições × 164 tarefas × k=4 = 2.624 conversas) ≈ **US$ 17**. Modelos de agente mais caros multiplicam só a parte do agente. A tabela abaixo usava US$ 0,02 e continua uma estimativa conservadora.
 
 | Bloco | Conversas | Estimativa |
 |---|---|---|

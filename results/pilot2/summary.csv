@@ -1,0 +1,2 @@
+model,condition,eligible_op,n_tasks,success_standard,success_condition,diff,ci_low,ci_high,p,passk_standard,passk_condition,passk_diff,passk_ci_low,passk_ci_high,passk_p,p_holm,passk_p_holm
+glm-5.3-flash,full,,50,0.78,0.76,-0.02,-0.12,0.08,0.8546,0.78,0.76,-0.02,-0.12,0.08,0.8464,0.8546,0.8464
