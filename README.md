@@ -1,43 +1,46 @@
-# Informal-Register Robustness of Tool-Calling Agents in Brazilian Portuguese
+# Same Request, Different Register
 
-**Status:** planning (draft 0). Private repo until the first arXiv submission.
+Robustness of tool-calling agents to informal Brazilian Portuguese, measured on τ²-bench.
 
-## Research question
+**Status:** method implemented and tested; main runs not started (budget pending). Private until the arXiv submission.
 
-When customers write in informal Brazilian Portuguese (abbreviations, slang, typos, relative dates, numbers written as "1k"), how much does the accuracy of tool-calling agents drop, and does the drop show up in the **action** (wrong tool arguments, wrong database write) more than in the **text reply**?
+## Idea in one paragraph
 
-- RQ1: How much does informal register reduce task success and critical-parameter accuracy (amount, date, CPF/ID) compared with formal Portuguese on the same tasks?
-- RQ2: Are errors concentrated in the action layer (tool arguments) rather than the natural-language reply?
-- RQ3: Do stronger models reduce the gap, or only hide it in the reply text?
-
-## Planned method
-
-1. Start from the Portuguese (pt) language pack of **tau2-bench / τ-i18n** (Sierra Research): airline, retail and telecom tasks, with a database and an automatic success check.
-2. Build a controlled perturbation set on the customer turns only. Each perturbation is a named rule (e.g., `vc` for `você`, `1k` for `R$ 1.000`, relative dates such as "semana que vem", a dropped digit in a CPF, lowercase and no punctuation).
-3. Keep the policy, tools and database unchanged. Compare formal vs. informal runs on the same task seeds.
-4. Metrics: task success (pass^1 and pass^k), **critical-parameter error rate**, reply-only error rate, and tool-call validity.
-5. Human validation: a random sample of perturbed turns checked by two annotators for naturalness and for preserved meaning.
-
-## Known risks
-
-- If the τ-i18n Portuguese tasks are already informal, the gap shrinks. This is checked first (see `docs/checks.md`).
-- LLM-simulated customers are cooperative by default. Keep the simulator's behavior fixed across conditions.
-- Costs: the experiment needs an API key and a budget decision. Nothing runs until both are approved.
+A perturbation layer sits between τ²-bench's simulated customer and the agent. The simulator writes each turn and remembers it unchanged; the agent receives a copy rewritten in informal Brazilian Portuguese. Tasks, policies, tools, databases and success checks are identical across conditions, so any difference comes from form. Operators are split into **surface** (meaning preserved: orthography, abbreviations, markers, typos) and **inference** (meaning recoverable but must be resolved or confirmed: colloquial amounts, relative dates, a mistyped identifier on first mention).
 
 ## Layout
 
-- `docs/` — proposal, related work, checks
-- `experiments/` — runners and configs (empty until approved)
-- `data/` — perturbation rules and the sample of perturbed turns (synthetic only, no customer data)
+| Path | What it is |
+|---|---|
+| `src/ptbr_informal/operators.py` | Operators O1–O7, protection of identifiers and control tokens, seeding, edit log |
+| `src/ptbr_informal/tau2_user.py` | τ² user simulator wrapper (simulator keeps original, agent sees perturbed) |
+| `experiments/run.py` | Runs one condition through the stock `tau2 run` CLI |
+| `experiments/metrics.py` | Per-simulation metrics: reward, wrong-identifier actions, unexpected writes |
+| `experiments/analysis.py` | Paired bootstrap vs. `standard`, pass^k, Holm correction |
+| `tests/` | 341 tests (operators, τ² integration offline, statistics) |
+| `docs/plan.md` | End-to-end plan, budget, timeline, decisions log |
+| `docs/writing-guide.md` | Academic writing guide used for the paper |
+| `paper/` | ACL-format draft (also on Overleaf) |
+| `experiments/legacy/` | Deprecated pilot 1 (flawed design, kept as a record) |
 
-## Related work (from 2026 searches; verify before citing)
+## Running
 
-- τ-bench / τ2-bench (Sierra) — customer-service tool-agent benchmark, multilingual packs
-- FraudBench (arXiv 2608.18136) — adaptive fraud against banking agents, English, text only
-- Catching One in Five (arXiv 2606.10315) — LLM-as-judge misses cross-turn state errors
-- Prosa (arXiv 2605.01630) — rubric-based evaluation of real Brazilian Portuguese chats
-- P3B3 (arXiv 2606.16753) — pt-BR vs pt-PT variety bias in LLMs
+From a τ²-bench checkout with its virtualenv and `OPENROUTER_API_KEY` set:
 
-## Target venues (to check)
+```bash
+python <repo>/experiments/run.py --condition surface --seed 0 --log runs/surface.jsonl -- \
+  --domain airline --language pt \
+  --agent-llm openrouter/openai/gpt-4.1-mini --user-llm openrouter/openai/gpt-4.1-mini \
+  --num-trials 4 --save-to surface-gpt41mini
+python <repo>/experiments/metrics.py --results <tau2>/data/simulations/surface-gpt41mini/results.json \
+  --log runs/surface.jsonl --model gpt-4.1-mini --condition surface --out runs/surface.csv
+python <repo>/experiments/analysis.py runs/*.csv --out runs/summary.csv
+```
 
-arXiv preprint first; then ACL Rolling Review, STIL, or a workshop on multilingual agents.
+Conditions: `standard`, `surface`, `inference`, `full`, or a single operator `O1`…`O7`.
+
+## Tests
+
+```bash
+<tau2>/.venv/Scripts/python.exe -m pytest tests -q -p no:anyio
+```

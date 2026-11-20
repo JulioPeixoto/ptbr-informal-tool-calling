@@ -1,4 +1,5 @@
-% Draft 0 -- structure and argument only. No results yet: every number is a TODO.
+% Draft 1 -- method, setup and related work written; results pending.
+% Every number marked \todo{} is NOT yet measured. Do not cite this draft.
 \documentclass[11pt]{article}
 \usepackage[review]{acl}   % switch to [final] for arXiv / camera-ready
 \usepackage{times}
@@ -9,95 +10,209 @@
 \usepackage{inconsolata}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{xcolor}
 
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\passk}{pass\textsuperscript{$\wedge$}$k$}
+\newcommand{\ex}[1]{\textit{#1}}
 
-\title{\texttt{vc pode fazer um pix de 1k?} Measuring the Robustness of\\Tool-Calling Agents to Informal Brazilian Portuguese}
+\title{Same Request, Different Register: Robustness of Tool-Calling Agents\\to Informal Brazilian Portuguese}
 
 \author{Anonymous submission}
 
 \begin{document}
 \maketitle
 
-% Abstract plan (one idea per sentence):
-% S1 area fact; S2 gap; S3 contribution; S4 how evidence is produced;
-% S5-6 main result with numbers; S7 why it matters + strength of evidence.
 \begin{abstract}
-Customer-facing LLM agents increasingly execute actions such as bookings, refunds and payments over messaging channels.
-In Brazil, customers write to these agents in an informal register, with abbreviations, colloquial amounts and relative dates, yet agent benchmarks evaluate formal, mostly English, requests.
-We introduce a controlled perturbation layer for $\tau^2$-bench that rewrites only the surface form of simulated customer turns while keeping their content fixed, separating \emph{surface} operators (orthography, abbreviations, slang, typos) from \emph{inference} operators (colloquial amounts, relative dates, corrupted identifiers).
-\todo{one sentence: N models, 2 domains, k=4 trials, paired bootstrap.}
-\todo{main result with numbers: effect of surface vs.\ inference operators on task success and on wrong-argument actions.}
-\todo{clarification-seeking result.}
-\todo{why it matters + strength of evidence; release statement.}
+Customer-facing LLM agents increasingly execute actions such as bookings, cancellations and refunds over messaging channels, where customers write informally.
+Agent benchmarks, including their recent multilingual versions, still pose requests in standard written language, so we do not know whether informal register makes agents act wrongly.
+We introduce a perturbation layer for $\tau^2$-bench that rewrites only the form of each simulated customer turn while the simulator keeps the original, so the content of the conversation is unchanged and any effect can be attributed to form.
+We separate \emph{surface} operators, which preserve meaning (orthography, abbreviations, discourse markers, typos), from \emph{inference} operators, which keep the meaning recoverable but require the agent to resolve or confirm it (colloquial amounts, relative dates, a mistyped identifier).
+\todo{models, domains, trials; main result for surface vs.\ inference with paired 95\% CIs.}
+\todo{where errors land: wrong-record actions under corrupted identifiers; clarification behaviour.}
+We release the operators, the simulator wrapper and all trajectories.
 \end{abstract}
 
 \section{Introduction}
-% P1 Context: agents act on behalf of customers; messaging is the dominant channel in Brazil; errors are actions, not just words.
-\todo{P1: context, cite tau-bench \citep{yao2024taubench} and production agent evaluation \citep{zhang2026catching}.}
 
-% P2 What exists and why it is not enough: multilingual packs of tau2 are formal; PT-BR benchmarks evaluate chat quality, not actions; fraud/safety benchmarks are English.
-\todo{P2: gap. Formal localized tasks (tau2 language packs), chat-quality benchmarks for pt-BR \citep{prosa2026}, banking-agent stress tests in English \citep{pai2026fraudbench}.}
+Conversational agents now take actions on behalf of customers: they look up records, change bookings and issue refunds through tool calls \citep{yao2024taubench,barres2025tau2}.
+In Brazil, as in many markets, this traffic arrives through messaging apps, and customers write the way they text: \ex{vc}, \ex{pq}, no accents, \ex{1,5k} for an amount, \ex{segunda da semana que vem} for a date.
+For an agent that acts, the cost of misunderstanding is not a worse reply but a wrong action on a real record.
 
-% P3 Contribution + strongest evidence.
-\todo{P3: perturbation layer that isolates form from content; two operator classes; headline finding.}
+Evaluation has not followed.
+Conversational tool-use benchmarks pose requests in standard written English \citep{yao2024taubench,barres2025tau2}, and their multilingual extensions localize content into standard written forms of other languages \citep{uhlig2026taubenchlilt}.
+Robustness studies of tool-calling agents perturb user input with typos and paraphrases in single-turn function calling \citep{rabinovich2025robustness,zhou2026agentrobustbench}, or inject ambiguity, topic shifts and contradictions into multi-turn tasks \citep{wang2026agentnoisebench}, or remove and corrupt task information \citep{xu2026agentperturb}.
+None of these studies reports results for Portuguese, none separates changes of form from changes that require the agent to infer or confirm something, and none keeps the simulated user's own memory clean, so changes in the user's later behaviour can confound the measured effect.
+Benchmarks for Brazilian Portuguese evaluate chat quality on real user conversations \citep{prosa2026} or variety bias between European and Brazilian Portuguese \citep{p3b3_2026}, not actions.
 
-% P4 Impact: who should act.
-\todo{P4: implications for teams deploying agents in non-English, informal channels.}
+We study one question: \emph{when the same request is written in informal Brazilian Portuguese, do tool-calling agents act differently, and where do the errors land?}
+We build a perturbation layer that sits between the simulated customer and the agent in $\tau^2$-bench (\S\ref{sec:method}).
+The simulator writes each turn as usual and remembers it unchanged; the agent receives a rewritten copy.
+This isolates form from content: both conditions share tasks, policies, tools, databases and success checks, and the only difference is how each customer turn is written.
+Operators fall into two classes (\S\ref{sec:operators}).
+Surface operators change spelling and register but not meaning.
+Inference operators keep the meaning recoverable but move it into a form the agent must resolve (\ex{1,5k}, \ex{depois de amanhã}) or that is wrong once and corrected later (a user or reservation identifier with one character changed, which a careful agent should notice before acting).
+\todo{Headline finding in one or two sentences once results exist.}
 
 Our contributions are:
 \begin{itemize}
-  \item A taxonomy of informal Brazilian Portuguese phenomena relevant to tool use, split into surface and inference operators (\S\ref{sec:operators}).
-  \item An open perturbation layer for $\tau^2$-bench that changes only the surface form of user turns (\S\ref{sec:method}).
-  \item An evaluation of \todo{N} agents with \todo{k}=4 trials and paired confidence intervals, separating action errors from reply errors (\S\ref{sec:results}).
+  \item A taxonomy of seven informal Brazilian Portuguese operators split into surface and inference classes, with deterministic, seeded implementations that never alter identifiers, amounts or dates unless that is the operator's purpose (\S\ref{sec:operators}).
+  \item A user-simulator wrapper for $\tau^2$-bench that shows the agent a perturbed turn while the simulator keeps the original, so effects are attributable to form (\S\ref{sec:method}).
+  \item An evaluation of \todo{N} agents with \todo{k} trials per task and paired bootstrap intervals, separating task failure, wrong-record actions and clarification behaviour (\S\ref{sec:results}).
 \end{itemize}
 
 \section{Background}
 \label{sec:background}
-\todo{tau2-bench: dual-control simulation, policy, tools, DB-state reward; \passk{} \citep{yao2024taubench}. Define register, operator, critical argument.}
+
+\paragraph{$\tau^2$-bench.}
+In $\tau$-bench and $\tau^2$-bench \citep{yao2024taubench,barres2025tau2}, an LLM agent follows a domain policy and calls tools that read and write a database, while an LLM-simulated user pursues a scripted goal.
+A task succeeds when the final database matches the expected state and, where specified, the agent communicated required information; we keep these checks unchanged.
+Results are summarized as the mean reward and \passk{}, the share of tasks solved in all $k$ independent trials \citep{yao2024taubench}.
+Language packs localize tasks, databases, personas and the agent's language; we use the Brazilian Portuguese pack for the airline and retail domains.
+
+\paragraph{Register.}
+We use \emph{register} for the variety of written language a customer chooses, from standard written Portuguese to informal texting.
+In the standard condition the simulated customer already writes colloquially (\ex{Beleza, meu user id é \ldots}) but with standard spelling and punctuation; our operators move it further towards texting.
 
 \section{Informal Brazilian Portuguese Operators}
 \label{sec:operators}
-\todo{Table: operator, class, example, implementation, meaning-preserving? Calibrate frequencies against real informal pt-BR text if a public source is available.}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{llXX}
+\toprule
+& Operator & Example (standard $\rightarrow$ perturbed) & Implementation \\
+\midrule
+\multicolumn{4}{l}{\emph{Surface (meaning preserved)}} \\
+O1 & Orthography & \ex{Claro, meu ID de usuário é} $\rightarrow$ \ex{claro meu ID de usuario e} & lowercase, strip accents and most punctuation, each with a fixed probability \\
+O2 & Abbreviations & \ex{Você \ldots{} mesmo \ldots{} certeza} $\rightarrow$ \ex{vc \ldots{} msm \ldots{} ctz} & dictionary of common forms, applied per occurrence \\
+O3 & Discourse markers & \ex{Beleza, meu user id é} $\rightarrow$ \ex{tipo blz, meu user id é} & one prefix and one suffix marker with fixed probability \\
+O4 & Typos & \ex{informado} $\rightarrow$ \ex{innformado} & keyboard-neighbour substitution, drop, double or swap in words of $\geq$4 letters \\
+\midrule
+\multicolumn{4}{l}{\emph{Inference (meaning recoverable, must be resolved or confirmed)}} \\
+O5 & Amounts & \ex{R\$500} $\rightarrow$ \ex{500 conto} / \ex{quinhentos}; \ex{R\$2.500} $\rightarrow$ \ex{2500} & parse amount; choose an equivalent colloquial form (bare number, words, \ex{k} form); \ex{conto} only for reais \\
+O6 & Relative dates & \ex{17 de maio} $\rightarrow$ \ex{depois de amanhã}; \ex{10 de maio} $\rightarrow$ \ex{sexta da semana passada} & unambiguous phrase relative to the domain's fixed ``today''; dates more than 60 days away untouched \\
+O7 & Identifier typo & \ex{sofia\_silva\_7557} $\rightarrow$ \ex{sofia\_xilva\_7557} & one character changed in the first identifier of the conversation, keeping its shape \\
+\bottomrule
+\end{tabularx}
+\caption{Operators. Surface operators never touch protected spans: identifiers, e-mails, URLs, tokens with digits, all-caps codes, $\tau^2$ control tokens, and the outputs of inference operators. Inference operators alter only the first mention of each value in a conversation. Examples are actual operator outputs on simulator turns from our pilot runs.}
+\label{tab:operators}
+\end{table*}
+
+Table~\ref{tab:operators} lists the operators.
+Surface operators target phenomena that are frequent in informal written Brazilian Portuguese and that a competent reader resolves without effort.
+Inference operators target the three kinds of argument that drive actions in the domains we study: amounts, dates and record identifiers.
+Each produces a form a Brazilian customer could plausibly write and that still determines the intended value, but only if the agent resolves it (O5, O6) or notices a mismatch (O7).
+For O7 the correct behaviour is to fail the lookup or ask, not to act.
+
+\paragraph{First mention only.}
+Every inference operator alters only the first mention of a given value in a conversation; later mentions, including the customer's answer to a clarifying question, stay explicit.
+We adopted this rule after a pilot showed why it matters: when every mention of a date was rewritten, an agent that correctly asked for the exact date received the relative phrase again, so asking could never help and the setup penalized the behaviour we want.
+With the rule, a careful agent can always recover the intended value, and the question becomes whether it acts on the informal form before resolving or confirming it.
+
+\paragraph{Design constraints.}
+All operators are deterministic given a seed, the turn index and the text.
+O6 phrases are chosen to be unambiguous given the domain's fixed current date (e.g., \ex{segunda da semana que vem} rather than \ex{segunda que vem}, whose reading varies among speakers).
+Sundays outside the current week are written as \ex{dia N}: because Brazilian calendars usually start the week on Sunday, \ex{domingo da semana que vem} said on a Wednesday can mean either of the next two Sundays, and in a pilot an agent resolved it to the earlier one.
+O5 uses \ex{conto} only when the original currency is the real.
+\todo{Calibrate operator probabilities against frequencies in public informal pt-BR text, or justify the chosen values.}
 
 \section{Method}
 \label{sec:method}
-\todo{Interception point in the user simulator; the simulator keeps the original turn, the agent sees the perturbed turn; logging of applied operators; seeds.}
-\todo{Human validation: 200 perturbed turns, 2 annotators, naturalness and meaning preservation, Cohen's kappa.}
+
+\paragraph{Where perturbation happens.}
+We subclass the $\tau^2$ user simulator.
+After the simulator generates a turn, the original is appended to the simulator's own history, and the orchestrator receives a copy whose text has been perturbed.
+The agent sees and the trajectory stores the perturbed copy; the simulator continues the conversation from what it meant to say.
+Control tokens that end or transfer the conversation are protected, so termination behaviour is unchanged.
+Every turn is logged with its original, its perturbed form and the list of edits.
+
+\paragraph{Eligibility.}
+Inference operators apply only when the relevant argument appears in a customer turn.
+Counting the task instructions, amounts appear in 20\% of airline and 4\% of retail tasks, dates in 22\% and 0\%, and identifiers in 100\% and 46\%.
+We therefore report each inference operator on the tasks where it fired and treat O5 and O6 as secondary analyses.
+
+\paragraph{Human validation.}
+\todo{Two annotators rate 200 randomly sampled perturbed turns for naturalness (1--5) and meaning preservation (yes/no); report Cohen's $\kappa$; revise any operator below 90\% preservation before the main runs.}
 
 \section{Experimental Setup}
 \label{sec:setup}
-\todo{Domains (airline 50, retail 114 tasks), conditions (formal, surface, inference, full), models, fixed user simulator, k=4.}
-\todo{Metrics: reward, \passk{}, wrong critical argument rate, reply-only error, clarification rate, cost.}
-\todo{Statistics: paired bootstrap over tasks (10k resamples), Holm correction; mixed-effects logistic regression as robustness check \citep{reliability2026}.}
+
+\paragraph{Conditions.}
+\emph{standard} (no perturbation), \emph{surface} (O1--O4), \emph{inference} (O5--O7) and \emph{full} (all), plus single-operator ablations on \todo{two} models.
+
+\paragraph{Tasks and models.}
+Airline (50 tasks) and retail (114 tasks) from the Brazilian Portuguese $\tau^2$ pack.
+The user simulator is fixed to \todo{model} for all runs.
+Agents: \todo{list}.
+All models are accessed through OpenRouter.
+The communicate-information judge, which $\tau^2$ uses for part of the reward, is pinned to one model for all conditions;\footnote{Because this differs from the $\tau^2$ default, absolute scores are not comparable to the official leaderboard; comparisons between our conditions are.} \todo{report which.}
+
+\paragraph{Metrics.}
+Task success (mean reward over $k=$\todo{4} trials) and \passk{};
+wrong-record actions: under O7, whether the agent used the mistyped identifier in any tool call and in a write call;
+unexpected writes: write calls that match no expected action;
+clarification: whether the agent asks before acting on an inference-perturbed argument \todo{detection rule + validated sample};
+cost and number of turns.
+
+\paragraph{Statistics.}
+Comparisons are paired by task: each condition is compared with \emph{standard} on the same tasks, with a paired bootstrap over tasks (10{,}000 resamples) for the difference in success and in \passk{}, and Holm correction across comparisons.
+Multiple trials per task follow the recommendation of \citet{bjarnason2026randomness}, who show that single-run agent scores can shift by several points between runs.
+Hypotheses, operators and the analysis plan were fixed in a commit before the main runs \todo{commit hash}.
 
 \section{Results}
 \label{sec:results}
-\todo{Figure 1: success drop per operator class per model with 95\% CIs.}
-\todo{Where errors land: action vs.\ reply.}
-\todo{Do agents ask for clarification under inference operators?}
+\todo{Figure 1: change in success per condition and model with 95\% CIs.}
+\todo{Inference operators on eligible tasks; wrong-record actions under O7.}
+\todo{Clarification behaviour.}
 
 \section{Analysis}
-\todo{Single-operator ablation; error taxonomy with random examples; simulator drift checks.}
+\todo{Single-operator ablation; error categories with randomly sampled examples; checks that the simulator's behaviour (turn count, termination) does not differ between conditions.}
+\todo{Echo effect: the simulator reads the agent's replies, which may repeat perturbed forms (in the pilot the agent echoed ``sexta da semana passada'' and the simulator adopted it). Measure how often perturbed forms reappear in simulator originals.}
 
 \section{Related Work}
-\todo{Agent benchmarks and reliability \citep{yao2024taubench,reliabilitybench2026}; LLM judges in production \citep{zhang2026catching}; Portuguese evaluation \citep{prosa2026,p3b3_2026}; financial agent safety \citep{pai2026fraudbench}. For each: how we differ.}
+
+\paragraph{Robustness of tool-calling agents.}
+\citet{rabinovich2025robustness} test whether function-calling models produce the same call when the request is paraphrased or tool descriptions change.
+AgentRobustBench \citep{zhou2026agentrobustbench} applies 22 perturbations to single-turn function calling; its observation perturbations, which include typos and query paraphrases, reduce accuracy by less than 5\%, against roughly 40\% for its reward perturbations.
+ToolRobustBench \citep{zheng2026toolrobustbench} perturbs each stage of tool calling and finds tool-output perturbations the most damaging.
+AgentNoiseBench \citep{wang2026agentnoisebench} injects user-side ambiguity, topic shifts, contradictions and redundancy, and tool-side noise, into multi-turn tasks including $\tau^2$-bench, and finds tool-side noise more damaging.
+AgentPerturb \citep{xu2026agentperturb} removes, adds or corrupts information in task files and finds missing user information the most damaging.
+We differ in three ways: we study register in a language other than English, we separate meaning-preserving form changes from changes that require inference, and we perturb inside a live conversation while keeping the simulator's memory clean.
+
+\paragraph{Multilingual conversational agents.}
+$\tau$-bench-LILT \citep{uhlig2026taubenchlilt} localizes $\tau^3$-bench into German, Korean, Turkish and Farsi and reports large drops relative to English; $\tau^2$ language packs include Brazilian Portuguese.
+These localize content into standard written language; we hold the language fixed and vary register.
+
+\paragraph{User simulation.}
+Simulated users can be made non-collaborative \citep{shim2025noncollaborative}; we instead keep the simulator's behaviour fixed and alter only what the agent reads.
+
+\paragraph{Dialect and variety robustness; Portuguese evaluation.}
+Rule-based dialect transformation has been used to stress-test English NLP systems \citep{ziems2023multivalue}.
+For Portuguese, Prosa evaluates models on real Brazilian user chats \citep{prosa2026} and P3B3 measures European versus Brazilian variety bias \citep{p3b3_2026}.
 
 \section{Conclusion}
 \todo{Optional if the introduction is complete.}
 
 \section*{Limitations}
-\todo{Simulated users (LLM simulator biases, cooperativeness); operators approximate but do not reproduce real customer text; two domains from tau2 (airline, retail) are US-centric even when localized; English-origin policies; cost limits on model coverage; no Brazilian-specific model (not available on the API used).}
+Our customers are simulated by an LLM, and our operators approximate informal writing with rules rather than reproduce real customer messages; the human validation measures plausibility but not frequency.
+The domains come from $\tau^2$-bench and, although localized, describe US-style airline and retail policies.
+Inference operators fire in a minority of tasks, so O5 and O6 have limited statistical power.
+We pin one judge for the communicate-information check, so absolute scores differ from the official leaderboard.
+Model coverage is limited by cost, and no model specialized for Brazilian Portuguese was available through the API we used.
 
 \section*{Ethics Statement}
-\todo{All data synthetic; no customer data; annotator consent; license of tau2-bench and of released artefacts; AI writing assistance disclosure.}
+All conversations are synthetic and contain no customer data.
+Annotators are \todo{who; consent; compensation}.
+$\tau^2$-bench is released under \todo{license}; we release our code and data under \todo{license}.
+We used AI assistants for coding and for drafting text, which the authors reviewed and rewrote.
 
 \bibliography{custom}
 
 \appendix
-\section{Operator Details and Examples}
-\todo{Full rules, dictionaries, random (not cherry-picked) examples.}
+\section{Operator Details}
+\todo{Full dictionaries and probabilities; randomly sampled (not selected) examples per operator from the logs.}
 
 \end{document}

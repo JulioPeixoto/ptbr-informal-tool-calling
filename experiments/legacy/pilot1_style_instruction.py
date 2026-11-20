@@ -1,3 +1,7 @@
+# DEPRECATED (pilot 1, 20/11/2026): asked the simulated customer to "write informally",
+# which changes content as well as form, and ran the agent without the pt pack.
+# Kept only as a record. Use experiments/run.py instead.
+
 """Register two conditions of the airline pt tasks and run the tau2 CLI on them.
 
 Condition "formal":   the caller writes in polite, formal Brazilian Portuguese.

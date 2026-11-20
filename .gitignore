@@ -4,3 +4,4 @@ __pycache__/
 data/raw/
 experiments/log-*.txt
 experiments/DONE
+runs/

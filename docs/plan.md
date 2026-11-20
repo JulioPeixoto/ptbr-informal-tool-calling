@@ -12,6 +12,17 @@ Versão 1 · 20/11/2026 · status: proposta, aguardando aprovação de orçament
 | Juiz gpt-5.5 sem chave | Erros silenciosos no log | Juiz via OpenRouter ou desligado explicitamente; toda execução falha alto se houver erro de API |
 | Sem hipótese prévia | Tudo vira análise post-hoc | Hipóteses e operadores congelados num commit antes das rodadas principais |
 
+## 0.1 O que aprendemos em 20/11 (implementação e teste de ponta a ponta)
+
+- **A condição de controle é "padrão", não "formal":** o cliente simulado do pacote pt já escreve coloquial ("Beleza", "pra", "você"), mas com ortografia padrão.
+- **Elegibilidade dos operadores de inferência** (instruções das tarefas): valores em 20% (aérea) e 4% (varejo); datas em 22% e 0%; identificadores em 100% e 46%. → O5/O6 são análise secundária, sempre restrita às tarefas em que o operador disparou.
+- **Regra da primeira menção:** no teste, o agente pediu a data exata e a resposta do cliente foi reescrita de novo; perguntar nunca adiantava. Agora O5/O6/O7 alteram só a primeira menção de cada valor (teste de regressão incluído).
+- **Juiz de comunicação:** o tau2 usava gpt-5.5 na API da OpenAI (sem chave → parte da nota falhava no piloto 1). Fixado em `openrouter/openai/gpt-5-mini` para todas as condições.
+- **Custo medido:** ~US$ 0,014 por conversa com gpt-4.1-mini (agente + cliente + juiz).
+- **Literatura:** robustez a ruído do usuário já existe (AgentRobustBench, AgentNoiseBench, AgentPerturb, τ-bench-LILT). O que é novo aqui: português, separação superfície × inferência, perturbação dentro da conversa com memória do simulador limpa, e métricas de ação com ID errado.
+- **Domingo ambíguo:** "domingo da semana que vem" (dito numa quarta) virou dia 19 para o agente, enquanto o operador queria dizer 26. No Brasil a semana costuma começar no domingo. Domingos fora da semana atual agora viram "dia N" (teste incluído).
+- **Efeito eco (a medir):** o simulador lê as respostas do agente e pode copiar formas perturbadas.
+
 ## 1. Pergunta, tese e contribuições
 
 **Pergunta:** quando o cliente escreve em PT-BR informal, os agentes com ferramentas erram mais, e esse erro aparece na **ação** (argumento errado, gravação errada no banco) ou só no texto?
@@ -88,7 +99,7 @@ Um modelo brasileiro (ex.: Sabiá, da Maritaca) seria valioso, mas **não está 
 
 ## 3. Orçamento (estimativa grosseira, a confirmar no piloto 2)
 
-Base medida: piloto com gpt-4.1-mini como agente e simulador ≈ **US$ 0,02 por conversa**.
+Base medida em 20/11: gpt-4.1-mini como agente e simulador, juiz gpt-5-mini ≈ **US$ 0,014 por conversa**. Modelos de agente mais caros multiplicam só a parte do agente. A tabela abaixo usava US$ 0,02 e continua uma estimativa conservadora.
 
 | Bloco | Conversas | Estimativa |
 |---|---|---|
