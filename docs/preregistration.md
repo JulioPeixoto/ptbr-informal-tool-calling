@@ -29,3 +29,6 @@ These were informed by pilot 2 (one model, k=1), which is reported separately as
 
 ## Exclusions
 - Simulations that end in an infrastructure error (API failure after retries) are re-run once; if they fail again they are excluded and counted in the paper.
+
+## Deviations (recorded after the pre-registration commit)
+- **20/11/2026, ~20:00:** the Nemotron 3 Ultra (free) run was stopped by the author's decision after one chunk (standard, trial 0, 50 conversations). The free daily quota allowed only one chunk per day (~13 requests per conversation), so k=3 would have taken about 9 days. No Nemotron results were inspected. Consequence: the main analysis covers one agent (GLM 5.3 Flash); the 4 planned primary comparisons become 2, and Holm correction applies to those 2. The partial Nemotron chunk is kept on disk but excluded, since it has no paired conditions.
