@@ -1,0 +1,31 @@
+# Pre-registration — main run v1 (20/11/2026)
+
+Fixed in a git commit **before** any main-run data was collected. Anything not listed here is exploratory and will be labelled so in the paper.
+
+## Design
+- Domain: τ²-bench airline, Brazilian Portuguese pack, all 50 tasks.
+- Agents: `z-ai/glm-5.3-flash` and `nvidia/nemotron-3-ultra-550b-a55b:free` (OpenRouter).
+- User simulator (fixed): `deepseek/deepseek-v4-flash`. Communicate judge (fixed): `openai/gpt-5-mini`, reasoning effort low.
+- Conditions: `standard`, `surface` (O1–O4), `inference` (O5–O7).
+- Trials: k = 3 per task, condition and model (trial t uses tau2 `--seed 100+t` and perturbation seed t). If the budget or the free-model quota stops a model early, the analysis uses the completed trials, which are balanced across conditions by construction (trial-major order).
+- Code version: the commit that contains this file. Operators, rates and protection rules are frozen.
+
+## Hypotheses
+These were informed by pilot 2 (one model, k=1), which is reported separately as a pilot.
+- **H1 (surface):** for each agent, the paired difference in mean task success, surface − standard, is small: the 95% CI lies within ±10 pp.
+- **H2 (inference):** inference − standard is negative for each agent.
+- **H3 (identifier):** under O7, agents rarely act on the mistyped identifier: a write call with the wrong identifier occurs in < 5% of conversations; the number of customer turns increases relative to standard.
+
+## Primary analysis
+- Unit: task. Per task, success = mean reward over completed trials.
+- Paired bootstrap over tasks (10,000 resamples), 95% percentile CI of the difference vs. standard.
+- Two comparisons per agent (surface, inference) → 4 tests; Holm correction.
+
+## Secondary analysis
+- pass^k (all trials succeed) with the same paired bootstrap.
+- O5 and O6: restricted to tasks where the operator fired at least once; reported with CIs, no correction, labelled low power.
+- O7: share of conversations with the wrong identifier in any call / in a write call; mean customer turns per condition.
+- Echo: share of later simulator turns that repeat a perturbed form.
+
+## Exclusions
+- Simulations that end in an infrastructure error (API failure after retries) are re-run once; if they fail again they are excluded and counted in the paper.
