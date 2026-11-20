@@ -2,3 +2,5 @@ __pycache__/
 *.env
 .env
 data/raw/
+experiments/log-*.txt
+experiments/DONE

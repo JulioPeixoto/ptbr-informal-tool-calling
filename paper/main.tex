@@ -1,0 +1,103 @@
+% Draft 0 -- structure and argument only. No results yet: every number is a TODO.
+\documentclass[11pt]{article}
+\usepackage[review]{acl}   % switch to [final] for arXiv / camera-ready
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\passk}{pass\textsuperscript{$\wedge$}$k$}
+
+\title{\texttt{vc pode fazer um pix de 1k?} Measuring the Robustness of\\Tool-Calling Agents to Informal Brazilian Portuguese}
+
+\author{Anonymous submission}
+
+\begin{document}
+\maketitle
+
+% Abstract plan (one idea per sentence):
+% S1 area fact; S2 gap; S3 contribution; S4 how evidence is produced;
+% S5-6 main result with numbers; S7 why it matters + strength of evidence.
+\begin{abstract}
+Customer-facing LLM agents increasingly execute actions such as bookings, refunds and payments over messaging channels.
+In Brazil, customers write to these agents in an informal register, with abbreviations, colloquial amounts and relative dates, yet agent benchmarks evaluate formal, mostly English, requests.
+We introduce a controlled perturbation layer for $\tau^2$-bench that rewrites only the surface form of simulated customer turns while keeping their content fixed, separating \emph{surface} operators (orthography, abbreviations, slang, typos) from \emph{inference} operators (colloquial amounts, relative dates, corrupted identifiers).
+\todo{one sentence: N models, 2 domains, k=4 trials, paired bootstrap.}
+\todo{main result with numbers: effect of surface vs.\ inference operators on task success and on wrong-argument actions.}
+\todo{clarification-seeking result.}
+\todo{why it matters + strength of evidence; release statement.}
+\end{abstract}
+
+\section{Introduction}
+% P1 Context: agents act on behalf of customers; messaging is the dominant channel in Brazil; errors are actions, not just words.
+\todo{P1: context, cite tau-bench \citep{yao2024taubench} and production agent evaluation \citep{zhang2026catching}.}
+
+% P2 What exists and why it is not enough: multilingual packs of tau2 are formal; PT-BR benchmarks evaluate chat quality, not actions; fraud/safety benchmarks are English.
+\todo{P2: gap. Formal localized tasks (tau2 language packs), chat-quality benchmarks for pt-BR \citep{prosa2026}, banking-agent stress tests in English \citep{pai2026fraudbench}.}
+
+% P3 Contribution + strongest evidence.
+\todo{P3: perturbation layer that isolates form from content; two operator classes; headline finding.}
+
+% P4 Impact: who should act.
+\todo{P4: implications for teams deploying agents in non-English, informal channels.}
+
+Our contributions are:
+\begin{itemize}
+  \item A taxonomy of informal Brazilian Portuguese phenomena relevant to tool use, split into surface and inference operators (\S\ref{sec:operators}).
+  \item An open perturbation layer for $\tau^2$-bench that changes only the surface form of user turns (\S\ref{sec:method}).
+  \item An evaluation of \todo{N} agents with \todo{k}=4 trials and paired confidence intervals, separating action errors from reply errors (\S\ref{sec:results}).
+\end{itemize}
+
+\section{Background}
+\label{sec:background}
+\todo{tau2-bench: dual-control simulation, policy, tools, DB-state reward; \passk{} \citep{yao2024taubench}. Define register, operator, critical argument.}
+
+\section{Informal Brazilian Portuguese Operators}
+\label{sec:operators}
+\todo{Table: operator, class, example, implementation, meaning-preserving? Calibrate frequencies against real informal pt-BR text if a public source is available.}
+
+\section{Method}
+\label{sec:method}
+\todo{Interception point in the user simulator; the simulator keeps the original turn, the agent sees the perturbed turn; logging of applied operators; seeds.}
+\todo{Human validation: 200 perturbed turns, 2 annotators, naturalness and meaning preservation, Cohen's kappa.}
+
+\section{Experimental Setup}
+\label{sec:setup}
+\todo{Domains (airline 50, retail 114 tasks), conditions (formal, surface, inference, full), models, fixed user simulator, k=4.}
+\todo{Metrics: reward, \passk{}, wrong critical argument rate, reply-only error, clarification rate, cost.}
+\todo{Statistics: paired bootstrap over tasks (10k resamples), Holm correction; mixed-effects logistic regression as robustness check \citep{reliability2026}.}
+
+\section{Results}
+\label{sec:results}
+\todo{Figure 1: success drop per operator class per model with 95\% CIs.}
+\todo{Where errors land: action vs.\ reply.}
+\todo{Do agents ask for clarification under inference operators?}
+
+\section{Analysis}
+\todo{Single-operator ablation; error taxonomy with random examples; simulator drift checks.}
+
+\section{Related Work}
+\todo{Agent benchmarks and reliability \citep{yao2024taubench,reliabilitybench2026}; LLM judges in production \citep{zhang2026catching}; Portuguese evaluation \citep{prosa2026,p3b3_2026}; financial agent safety \citep{pai2026fraudbench}. For each: how we differ.}
+
+\section{Conclusion}
+\todo{Optional if the introduction is complete.}
+
+\section*{Limitations}
+\todo{Simulated users (LLM simulator biases, cooperativeness); operators approximate but do not reproduce real customer text; two domains from tau2 (airline, retail) are US-centric even when localized; English-origin policies; cost limits on model coverage; no Brazilian-specific model (not available on the API used).}
+
+\section*{Ethics Statement}
+\todo{All data synthetic; no customer data; annotator consent; license of tau2-bench and of released artefacts; AI writing assistance disclosure.}
+
+\bibliography{custom}
+
+\appendix
+\section{Operator Details and Examples}
+\todo{Full rules, dictionaries, random (not cherry-picked) examples.}
+
+\end{document}

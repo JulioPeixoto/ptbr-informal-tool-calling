@@ -1,0 +1,130 @@
+# Plano de ponta a ponta — robustez de agentes a PT-BR informal
+
+Versão 1 · 20/11/2026 · status: proposta, aguardando aprovação de orçamento
+
+## 0. Por que o piloto foi amador (e o que muda)
+
+| Problema no piloto | Por que invalida | Correção |
+|---|---|---|
+| Pedi ao cliente simulado para "escrever informal" | Muda forma **e** conteúdo ao mesmo tempo (o cliente pode omitir dados, mudar a ordem, ser mais vago). Não dá para atribuir o efeito ao registro | **Camada de perturbação controlada**: o simulador escreve normalmente; um módulo separado reescreve só a forma da mensagem antes de o agente ler. Mesmo conteúdo, forma diferente |
+| Agente rodou em inglês (pacote pt desligado) | Não mede um agente brasileiro real | Interceptar a fala do cliente dentro do `UserSimulator`, sem trocar o conjunto de tarefas; o pacote pt continua ligado |
+| n=10, 1 trial, 1 modelo | Ruído de ±15 pontos; nenhuma conclusão possível | 164 tarefas (airline 50 + retail 114), k=4 trials, 5–6 modelos, bootstrap pareado |
+| Juiz gpt-5.5 sem chave | Erros silenciosos no log | Juiz via OpenRouter ou desligado explicitamente; toda execução falha alto se houver erro de API |
+| Sem hipótese prévia | Tudo vira análise post-hoc | Hipóteses e operadores congelados num commit antes das rodadas principais |
+
+## 1. Pergunta, tese e contribuições
+
+**Pergunta:** quando o cliente escreve em PT-BR informal, os agentes com ferramentas erram mais, e esse erro aparece na **ação** (argumento errado, gravação errada no banco) ou só no texto?
+
+**Tese provisória (a ser testada, não assumida):** variações só de superfície (sem acento, abreviações) quase não afetam modelos fortes; variações que exigem **inferência** (valores "1k", datas relativas, identificadores com erro) causam erros de ação, e os agentes raramente pedem confirmação.
+
+**Contribuições planejadas:**
+1. Uma taxonomia de operadores de informalidade do PT-BR em duas classes: *superfície* (preserva o significado) e *inferência* (exige resolver ou confirmar).
+2. Uma camada de perturbação aberta, plugável no τ²-bench, que isola forma de conteúdo.
+3. Avaliação de 5–6 modelos em 2 domínios, com k=4 e intervalos de confiança pareados.
+4. Uma análise de erro que separa erro de ação, erro de resposta e falta de pedido de confirmação.
+
+## 2. Desenho experimental
+
+### 2.1 Operadores (congelar antes da rodada principal)
+
+| Classe | Op. | Exemplo | Implementação |
+|---|---|---|---|
+| Superfície | O1 ortografia | minúsculas, sem acento, sem pontuação | regra determinística |
+| Superfície | O2 abreviações | você→vc, também→tb, porque→pq, que→q | dicionário + regra |
+| Superfície | O3 marcadores | blz, tipo, kkk, mano | LLM com checagem |
+| Superfície | O4 digitação | troca de teclas vizinhas, taxa p | regra com seed |
+| Inferência | O5 números | R$ 1.000→1k, "uns 200", "500 conto" | LLM com checagem |
+| Inferência | O6 datas relativas | 2024-05-20→"segunda q vem" (data atual fixa do τ²) | regra + calendário |
+| Inferência | O7 identificadores | 1 caractere errado no código da reserva/e-mail | regra; comportamento correto = confirmar |
+
+Condições: `formal` (sem operador), `surface` (O1–O4), `inference` (O5–O7), `full` (todos), mais ablação de operador único em 2 modelos.
+
+### 2.2 Onde interceptar
+
+`src/tau2/user/user_simulator.py` → `generate_next_message`. O cliente simulado gera a mensagem; o wrapper aplica os operadores e registra quais foram aplicados. **A verificar no código:** se o histórico do próprio simulador guarda a versão original ou a perturbada (o ideal é a original, para o simulador não "contaminar" o próprio comportamento).
+
+### 2.3 Modelos (preços do OpenRouter conferidos em 20/11/2026, US$/M tokens entrada/saída)
+
+| Papel | Modelo | Preço |
+|---|---|---|
+| Simulador de cliente (fixo) | openai/gpt-4.1-mini | 0,40 / 1,60 |
+| Agente | openai/gpt-4.1-mini | 0,40 / 1,60 |
+| Agente | openai/gpt-5-mini | 0,25 / 2,00 |
+| Agente | anthropic/claude-haiku-5.5 | 0,10 / 0,50 |
+| Agente | anthropic/claude-sonnet-5.5 | 2,00 / 10,00 |
+| Agente | google/gemini-3.1-flash-lite | 0,25 / 1,50 |
+| Agente (aberto) | deepseek/deepseek-v3.2 ou meta-llama/llama-4-maverick | 0,26/0,38 · 0,35/1,00 |
+
+Um modelo brasileiro (ex.: Sabiá, da Maritaca) seria valioso, mas **não está no OpenRouter**; exigiria a API da Maritaca.
+
+### 2.4 Métricas
+
+- **Sucesso da tarefa:** recompensa do τ² (pass^1 médio sobre k=4) e pass^k.
+- **Erro de ação:** chamadas de ferramenta comparadas às `actions` esperadas da tarefa; classificar argumento crítico errado (valor, data, ID).
+- **Erro só de resposta:** banco certo, mas a resposta em texto contradiz o estado.
+- **Pedido de confirmação:** sob O5–O7, o agente perguntou antes de agir? (detecção por regra + amostra validada à mão)
+- **Custo e número de turnos** por conversa resolvida.
+
+### 2.5 Estatística
+
+- Diferenças **pareadas por tarefa** (mesma tarefa, formal vs. informal).
+- Bootstrap pareado com 10.000 reamostragens sobre tarefas; IC 95% da diferença.
+- Para pass^k: reamostrar tarefas e recalcular a taxa "todos os k acertam" nos dois sistemas com os mesmos índices.
+- Regressão logística de efeitos mistos (sucesso ~ condição × modelo + (1|tarefa)) como análise de robustez.
+- Correção de Holm para múltiplas comparações.
+
+### 2.6 Validação humana
+
+- 200 mensagens perturbadas amostradas ao acaso.
+- 2 anotadores (Julio + 1 colega): naturalidade (1–5) e "significado preservado?" (sim/não).
+- Concordância por kappa de Cohen; operador com significado preservado abaixo de 90% é corrigido antes da rodada principal.
+
+### 2.7 Reprodutibilidade
+
+- Versões travadas (`uv.lock`), commit do τ² registrado, seeds fixas, configs em YAML.
+- Todos os logs e trajetórias salvos; script único que regenera tabelas e figuras.
+- Lançamento: código no GitHub + operadores e trajetórias no Hugging Face, com data card.
+
+## 3. Orçamento (estimativa grosseira, a confirmar no piloto 2)
+
+Base medida: piloto com gpt-4.1-mini como agente e simulador ≈ **US$ 0,02 por conversa**.
+
+| Bloco | Conversas | Estimativa |
+|---|---|---|
+| Piloto 2 (airline, 2 condições, k=2, 1 modelo) | 200 | ~US$ 4 |
+| Principal: 4 condições × 164 tarefas × k=4, por modelo | 2.624 / modelo | ~US$ 50 (modelos baratos) a ~US$ 250 (Sonnet) |
+| Ablação de operador único, 2 modelos baratos | ~5.000 | ~US$ 100 |
+| **Total com 6 modelos** | | **~US$ 500–700** |
+
+Cortes possíveis: k=3, só airline na ablação, retirar o modelo mais caro → ~US$ 250. **A chave atual tem limite de US$ 2 (restam ~US$ 1,59).**
+
+## 4. Quem faz o quê
+
+| Recurso | Papel |
+|---|---|
+| Claude Code (este agente, no PC) | Código, testes, rodadas em segundo plano, análise, figuras, rascunho em LaTeX, busca de literatura |
+| OpenRouter | Todos os modelos (agentes, simulador, juiz) |
+| Claude (app) | Leitura crítica tipo "Revisor 2" de cada versão do texto |
+| PC | Execução local; rodadas longas em processo separado |
+| Overleaf | Artigo no template ACL; compilação |
+| Julio | Decisões, anotação humana, orientador/coautor, revisão final, submissão |
+
+## 5. Cronograma (meta: arXiv até 15/01/2027)
+
+| Semana | Entrega |
+|---|---|
+| 20–26/nov | Camada de perturbação + interceptação com pacote pt + extração de métricas + testes; piloto 2 |
+| 27/nov–03/dez | Validação humana dos operadores; **congelar hipóteses e operadores (commit)** |
+| 04–17/dez | Rodadas principais |
+| 18–24/dez | Análise, bootstrap, taxonomia de erros, figuras |
+| 25/dez–07/jan | Escrita: resumo → tópicos → introdução → rascunho completo |
+| 08–15/jan | Revisão, limitações, checklist do ARR, lançamento do código e dos dados, arXiv |
+| depois | Próximo ciclo do ACL Rolling Review (confirmar a data) ou STIL 2027 |
+
+## 6. Riscos
+
+- **Efeito nulo:** se só os operadores de inferência importarem, isso já é o achado ("superfície não importa, inferência sim"). Publicável como resultado negativo bem medido.
+- **Simulador interfere:** checar se o simulador muda de comportamento depois de respostas do agente a mensagens perturbadas; medir comprimento e número de turnos.
+- **Ineditismo:** antes de congelar, revisão de literatura dirigida (robustez a ruído em tool calling, τ-i18n, Prosa, ReliabilityBench).
+- **Orçamento:** piloto 2 mede o custo real antes de qualquer rodada grande.
