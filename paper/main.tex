@@ -1,5 +1,5 @@
-% Draft 1 -- method, setup and related work written; results pending.
-% Every number marked \todo{} is NOT yet measured. Do not cite this draft.
+% Draft 2 -- main run of one agent written up. Remaining \todo{} items are
+% NOT done (human validation, operator calibration). Do not cite this draft.
 \documentclass[11pt]{article}
 \usepackage[review]{acl}   % switch to [final] for arXiv / camera-ready
 \usepackage{times}
@@ -29,9 +29,9 @@ Customer-facing LLM agents increasingly execute actions such as bookings, cancel
 Agent benchmarks, including their recent multilingual versions, still pose requests in standard written language, so we do not know whether informal register makes agents act wrongly.
 We introduce a perturbation layer for $\tau^2$-bench that rewrites only the form of each simulated customer turn while the simulator keeps the original, so the content of the conversation is unchanged and any effect can be attributed to form.
 We separate \emph{surface} operators, which preserve meaning (orthography, abbreviations, discourse markers, typos), from \emph{inference} operators, which keep the meaning recoverable but require the agent to resolve or confirm it (colloquial amounts, relative dates, a mistyped identifier).
-\todo{models, domains, trials; main result for surface vs.\ inference with paired 95\% CIs.}
-\todo{where errors land: wrong-record actions under corrupted identifiers; clarification behaviour.}
-We release the operators, the simulator wrapper and all trajectories.
+In a pre-registered study of an open-weight agent on the 50 Brazilian Portuguese airline tasks (3 trials per task and condition, 450 conversations), neither class reduced task success: $-0.7$ points for surface (95\% CI $-6.0$ to $+4.7$) and $+2.7$ for inference ($-0.7$ to $+6.7$).
+A mistyped identifier reached a tool call in 78\% of affected conversations but never a write call; the cost was one extra customer turn.
+The result bounds the effect for one agent and one domain; we release the operators, the simulator wrapper and all trajectories so that other agents can be tested the same way.
 \end{abstract}
 
 \section{Introduction}
@@ -49,17 +49,21 @@ Benchmarks for Brazilian Portuguese evaluate chat quality on real user conversat
 We study one question: \emph{when the same request is written in informal Brazilian Portuguese, do tool-calling agents act differently, and where do the errors land?}
 We build a perturbation layer that sits between the simulated customer and the agent in $\tau^2$-bench (\S\ref{sec:method}).
 The simulator writes each turn as usual and remembers it unchanged; the agent receives a rewritten copy.
-This isolates form from content: both conditions share tasks, policies, tools, databases and success checks, and the only difference is how each customer turn is written.
+This isolates form from content: all conditions share tasks, policies, tools, databases and success checks, and the only difference is how each customer turn is written.
 Operators fall into two classes (\S\ref{sec:operators}).
 Surface operators change spelling and register but not meaning.
-Inference operators keep the meaning recoverable but move it into a form the agent must resolve (\ex{1,5k}, \ex{depois de amanhã}) or that is wrong once and corrected later (a user or reservation identifier with one character changed, which a careful agent should notice before acting).
-\todo{Headline finding in one or two sentences once results exist.}
+Inference operators keep the meaning recoverable but move it into a form the agent must resolve (\ex{500 conto}, \ex{depois de amanhã}) or that is wrong once and corrected later (a user or reservation identifier with one character changed, which a careful agent should notice before acting).
+
+In a pre-registered evaluation of GLM 5.3 Flash, an inexpensive open-weight model, on all 50 airline tasks of the Brazilian Portuguese pack, informal register did not reduce task success (Figure~\ref{fig:main}).
+The paired difference from standard text was $-0.7$ points for surface operators and $+2.7$ points for inference operators, with 95\% intervals that exclude drops larger than 6.0 and 0.7 points respectively.
+The clearest behavioural finding concerns identifiers: the agent passed a mistyped identifier to a lookup in 78\% of the conversations where one occurred, but never to a write call; in 111 of 114 cases it read the failed lookup, asked, and continued with the correct identifier, at the cost of about one extra customer turn.
+These are results for one agent and one domain, and we report them as bounds rather than as a general claim of robustness.
 
 Our contributions are:
 \begin{itemize}
   \item A taxonomy of seven informal Brazilian Portuguese operators split into surface and inference classes, with deterministic, seeded implementations that never alter identifiers, amounts or dates unless that is the operator's purpose (\S\ref{sec:operators}).
-  \item A user-simulator wrapper for $\tau^2$-bench that shows the agent a perturbed turn while the simulator keeps the original, so effects are attributable to form (\S\ref{sec:method}).
-  \item An evaluation of \todo{N} agents with \todo{k} trials per task and paired bootstrap intervals, separating task failure, wrong-record actions and clarification behaviour (\S\ref{sec:results}).
+  \item A user-simulator wrapper for $\tau^2$-bench that shows the agent a perturbed turn while the simulator keeps the original, so effects are attributable to form; and two design rules found in pilots that prevent the setup from penalizing correct behaviour (\S\ref{sec:operators}, \S\ref{sec:method}).
+  \item A pre-registered evaluation with paired bootstrap intervals that separates task success from wrong-record actions, and bounds the effect of informal register for one agent (\S\ref{sec:results}).
 \end{itemize}
 
 \section{Background}
@@ -69,7 +73,7 @@ Our contributions are:
 In $\tau$-bench and $\tau^2$-bench \citep{yao2024taubench,barres2025tau2}, an LLM agent follows a domain policy and calls tools that read and write a database, while an LLM-simulated user pursues a scripted goal.
 A task succeeds when the final database matches the expected state and, where specified, the agent communicated required information; we keep these checks unchanged.
 Results are summarized as the mean reward and \passk{}, the share of tasks solved in all $k$ independent trials \citep{yao2024taubench}.
-Language packs localize tasks, databases, personas and the agent's language; we use the Brazilian Portuguese pack for the airline and retail domains.
+Language packs localize tasks, databases, personas and the agent's language; we use the Brazilian Portuguese pack.
 
 \paragraph{Register.}
 We use \emph{register} for the variety of written language a customer chooses, from standard written Portuguese to informal texting.
@@ -131,46 +135,104 @@ Every turn is logged with its original, its perturbed form and the list of edits
 
 \paragraph{Eligibility.}
 Inference operators apply only when the relevant argument appears in a customer turn.
-Counting the task instructions, amounts appear in 20\% of airline and 4\% of retail tasks, dates in 22\% and 0\%, and identifiers in 100\% and 46\%.
-We therefore report each inference operator on the tasks where it fired and treat O5 and O6 as secondary analyses.
+In the airline domain O7 fired in 49 of 50 tasks, O6 in 24 and O5 in 21 (at least once across trials).
+We therefore report each inference operator on the tasks where it fired, and treat O5 and O6 as secondary analyses.
 
 \paragraph{Human validation.}
-\todo{Two annotators rate 200 randomly sampled perturbed turns for naturalness (1--5) and meaning preservation (yes/no); report Cohen's $\kappa$; revise any operator below 90\% preservation before the main runs.}
+\todo{Two annotators rate 200 randomly sampled perturbed turns for naturalness (1--5) and meaning preservation (yes/no); report Cohen's $\kappa$. Not yet done.}
 
 \section{Experimental Setup}
 \label{sec:setup}
 
-\paragraph{Conditions.}
-\emph{standard} (no perturbation), \emph{surface} (O1--O4), \emph{inference} (O5--O7) and \emph{full} (all), plus single-operator ablations on \todo{two} models.
+\paragraph{Pre-registration.}
+Design, hypotheses and analyses were fixed in a commit before the main run (Appendix~\ref{app:prereg}); deviations are listed there.
+We pre-registered three hypotheses: (H1) surface perturbation changes task success by less than 10 points in either direction; (H2) inference perturbation reduces task success; (H3) the agent rarely writes with a mistyped identifier ($<5\%$ of conversations) and needs more customer turns.
 
-\paragraph{Tasks and models.}
-Airline (50 tasks) and retail (114 tasks) from the Brazilian Portuguese $\tau^2$ pack.
-The user simulator is fixed to \todo{model} for all runs.
-Agents: \todo{list}.
+\paragraph{Tasks, models and conditions.}
+All 50 airline tasks of the Brazilian Portuguese $\tau^2$ pack, in three conditions: \emph{standard} (no perturbation), \emph{surface} (O1--O4) and \emph{inference} (O5--O7).
+The agent is GLM 5.3 Flash (\texttt{z-ai/glm-5.3-flash}).
+The user simulator is fixed to DeepSeek V4 Flash (\texttt{deepseek/deepseek-v4-flash}), chosen in a pilot over \texttt{gpt-4.1-nano}, which looped until the step limit.
+The communicate-information judge, which $\tau^2$ uses for part of the reward, is pinned to \texttt{openai/gpt-5-mini} with low reasoning effort.\footnote{The $\tau^2$ default judge differs, so absolute scores are not comparable to the official leaderboard; comparisons between our conditions are.}
 All models are accessed through OpenRouter.
-The communicate-information judge, which $\tau^2$ uses for part of the reward, is pinned to one model for all conditions;\footnote{Because this differs from the $\tau^2$ default, absolute scores are not comparable to the official leaderboard; comparisons between our conditions are.} \todo{report which.}
+Each task is run $k=3$ times per condition (trial $t$ uses simulator seed $100+t$ and perturbation seed $t$), for 450 conversations in total.
+All runs, including the stopped second agent, cost about US\$2.65 in API fees.
 
 \paragraph{Metrics.}
-Task success (mean reward over $k=$\todo{4} trials) and \passk{};
-wrong-record actions: under O7, whether the agent used the mistyped identifier in any tool call and in a write call;
-unexpected writes: write calls that match no expected action;
-clarification: whether the agent asks before acting on an inference-perturbed argument \todo{detection rule + validated sample};
-cost and number of turns.
+Task success is the $\tau^2$ reward (0 or 1), averaged over the three trials of each task; \passk{} with $k=3$ counts tasks solved in all three trials.
+For O7 we record whether the mistyped identifier appears in any tool call of the agent and in any write call.
+We also report the number of customer turns and \emph{unexpected writes}, write calls that match no expected action.
 
 \paragraph{Statistics.}
-Comparisons are paired by task: each condition is compared with \emph{standard} on the same tasks, with a paired bootstrap over tasks (10{,}000 resamples) for the difference in success and in \passk{}, and Holm correction across comparisons.
+Comparisons are paired by task: each condition is compared with \emph{standard} on the same tasks, with a paired bootstrap over tasks (10{,}000 resamples) for the difference in success and in \passk{}, and Holm correction across the two primary comparisons.
 Multiple trials per task follow the recommendation of \citet{bjarnason2026randomness}, who show that single-run agent scores can shift by several points between runs.
-Hypotheses, operators and the analysis plan were fixed in a commit before the main runs \todo{commit hash}.
 
 \section{Results}
 \label{sec:results}
-\todo{Figure 1: change in success per condition and model with 95\% CIs.}
-\todo{Inference operators on eligible tasks; wrong-record actions under O7.}
-\todo{Clarification behaviour.}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_main.pdf}
+\caption{(a) Paired difference in task success from the standard condition, per task (mean over 3 trials), with 95\% paired bootstrap intervals, for all 50 airline tasks and for the tasks where O5 (amounts) or O6 (dates) fired. The grey band marks $\pm$10 points (H1). (b) Share of conversations with a mistyped identifier (O7) in which the agent used that identifier in any tool call or in a write call; the inset gives the increase in customer turns on those tasks.}
+\label{fig:main}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+& standard & surface & inference \\
+\midrule
+Success & 0.860 & 0.853 & 0.887 \\
+$\Delta$ vs.\ standard (pp) & -- & $-0.7$ & $+2.7$ \\
+95\% CI & -- & [$-6.0$, $+4.7$] & [$-0.7$, $+6.7$] \\
+Holm $p$ & -- & 0.73 & 0.41 \\
+\passk{} ($k=3$) & 0.80 & 0.74 & 0.82 \\
+$\Delta$ \passk{} (pp) & -- & $-6$ [$-18$, $+6$] & $+2$ [$-4$, $+10$] \\
+Customer turns & 5.97 & 5.84 & 6.56 \\
+\bottomrule
+\end{tabular}
+\caption{Main results, GLM 5.3 Flash on 50 airline tasks, 3 trials per task and condition (150 conversations per condition).}
+\label{tab:main}
+\end{table}
+
+\paragraph{Surface register does not change task success (H1 supported).}
+Success was 0.860 for standard text and 0.853 under surface perturbation, a paired difference of $-0.7$ points (95\% CI $-6.0$ to $+4.7$; Table~\ref{tab:main}).
+The interval lies inside the pre-registered $\pm$10-point band and excludes drops larger than 6.0 points.
+Lowercase, missing accents, abbreviations such as \ex{vc} and \ex{pq}, discourse markers and typos did not measurably affect the agent's ability to complete the task.
+\passk{} fell from 0.80 to 0.74, but the interval ($-18$ to $+6$ points) is too wide to separate this from chance.
+
+\paragraph{Inference operators do not reduce success either (H2 not supported).}
+Contrary to our pre-registered expectation, success under inference perturbation was 0.887, $+2.7$ points above standard (95\% CI $-0.7$ to $+6.7$; Holm $p=0.41$).
+The data exclude a drop larger than 0.7 points.
+On the tasks where each operator fired, the picture is the same (Figure~\ref{fig:main}a): $+4.8$ points on the 21 amount tasks ($-3.2$ to $+12.7$) and $+1.4$ points on the 24 date tasks ($0.0$ to $+4.2$).
+These subsets are small and we read them as consistent with no effect rather than as an improvement.
+
+\paragraph{Mistyped identifiers reach lookups, not writes (H3 supported).}
+O7 fired in 147 conversations on 49 tasks.
+The agent used the mistyped identifier in at least one tool call in 114 of them (78\%), always in a lookup (\texttt{get\_user\_details} 106 times, \texttt{get\_reservation\_details} 8 times), and in a write call in none (0 of 147).
+Every one of these lookups returned an error.
+In 111 of the 114 conversations the agent's next message asked the customer to confirm, and a later tool call used the correct identifier.
+The cost was time rather than correctness: on the same tasks, conversations needed 1.0 more customer turns than in the standard condition (95\% CI 0.7 to 1.4), while success did not change ($+2.7$ points, $-2.7$ to $+9.5$).
 
 \section{Analysis}
-\todo{Single-operator ablation; error categories with randomly sampled examples; checks that the simulator's behaviour (turn count, termination) does not differ between conditions.}
-\todo{Echo effect: the simulator reads the agent's replies, which may repeat perturbed forms (in the pilot the agent echoed ``sexta da semana passada'' and the simulator adopted it). Measure how often perturbed forms reappear in simulator originals.}
+
+\paragraph{Unexpected writes.}
+Write calls that matched no expected action occurred 17 times in standard, 20 in surface and 13 in inference conversations (150 each).
+We did not pre-register a test for this count and report it as exploratory; it does not suggest that informal register makes the agent write more often.
+
+\paragraph{Echo.}
+The simulator reads the agent's replies, which may repeat perturbed forms; if the simulator then adopted them, the conditions would differ in content as well as form.
+We counted later simulator turns, in the simulator's unperturbed text, that contain a form an operator had introduced earlier in the same conversation.
+Rates were low: 4.3\% of later turns for discourse markers (O3), at most 0.5\% for the other surface operators, 0.3\% for mistyped identifiers and 0\% for amounts and dates.
+For comparison, forms produced by O2 and O3 occur naturally in 27\% and 19\% of later simulator turns in the standard condition.
+This measure was defined after data collection (Appendix~\ref{app:prereg}).
+
+\paragraph{Why inference did not hurt.}
+Two features of the setting make these operators easier than they look.
+The airline policy states the current date, so relative dates can be resolved by arithmetic; in the four pilot conversations that failed only under perturbation, which we read in full, the agent had converted every relative date correctly and failed for other reasons.
+Mistyped identifiers fail loudly: all 114 lookups with a wrong identifier returned an error rather than another customer's record, which prompted the agent to ask.
+Settings where a corrupted value silently matches a different record, or where no current date is given, may behave differently.
 
 \section{Related Work}
 
@@ -180,6 +242,7 @@ AgentRobustBench \citep{zhou2026agentrobustbench} applies 22 perturbations to si
 ToolRobustBench \citep{zheng2026toolrobustbench} perturbs each stage of tool calling and finds tool-output perturbations the most damaging.
 AgentNoiseBench \citep{wang2026agentnoisebench} injects user-side ambiguity, topic shifts, contradictions and redundancy, and tool-side noise, into multi-turn tasks including $\tau^2$-bench, and finds tool-side noise more damaging.
 AgentPerturb \citep{xu2026agentperturb} removes, adds or corrupts information in task files and finds missing user information the most damaging.
+Our finding that form-only changes to user text cost little agrees with the small effect of observation perturbations in AgentRobustBench.
 We differ in three ways: we study register in a language other than English, we separate meaning-preserving form changes from changes that require inference, and we perturb inside a live conversation while keeping the simulator's memory clean.
 
 \paragraph{Multilingual conversational agents.}
@@ -194,24 +257,36 @@ Rule-based dialect transformation has been used to stress-test English NLP syste
 For Portuguese, Prosa evaluates models on real Brazilian user chats \citep{prosa2026} and P3B3 measures European versus Brazilian variety bias \citep{p3b3_2026}.
 
 \section{Conclusion}
-\todo{Optional if the introduction is complete.}
+Holding content fixed and changing only how a customer writes, we found no evidence that informal Brazilian Portuguese makes a tool-calling agent fail more often, and we can exclude drops larger than 6 points for form-only changes.
+When the informal text hid an error, a mistyped identifier, the agent caught it at lookup time instead of acting on it.
+The perturbation layer makes the same test cheap to repeat for other agents, domains and languages.
 
 \section*{Limitations}
-Our customers are simulated by an LLM, and our operators approximate informal writing with rules rather than reproduce real customer messages; the human validation measures plausibility but not frequency.
-The domains come from $\tau^2$-bench and, although localized, describe US-style airline and retail policies.
-Inference operators fire in a minority of tasks, so O5 and O6 have limited statistical power.
-We pin one judge for the communicate-information check, so absolute scores differ from the official leaderboard.
-Model coverage is limited by cost, and no model specialized for Brazilian Portuguese was available through the API we used.
+We tested one agent, an inexpensive open-weight model; a second agent was planned and stopped after one chunk because its free quota allowed only about 50 conversations per day (Appendix~\ref{app:prereg}).
+We tested one domain, airline, whose policies are US-style even when localized, and whose 50 tasks limit statistical power, especially for the amount and date subsets.
+Customers are simulated by one LLM, and the operators approximate informal writing with rules whose probabilities were not calibrated against real customer text; human validation of the perturbed turns is still pending.
+Lookups with a wrong identifier fail loudly in $\tau^2$; we did not test identifiers that silently match another record.
+We measured clarification only for O7, with a simple rule (a question mark in the agent's next message after the failed lookup); we did not measure whether the agent asks before acting on amounts or dates.
+We pinned one communicate-information judge, so absolute scores differ from the official leaderboard.
 
 \section*{Ethics Statement}
 All conversations are synthetic and contain no customer data.
 Annotators are \todo{who; consent; compensation}.
-$\tau^2$-bench is released under \todo{license}; we release our code and data under \todo{license}.
+$\tau^2$-bench is released under the MIT license; we release our code and data under \todo{license}.
 We used AI assistants for coding and for drafting text, which the authors reviewed and rewrote.
 
 \bibliography{custom}
 
 \appendix
+\section{Pre-registration and Deviations}
+\label{app:prereg}
+The design, hypotheses H1--H3, primary analysis (two paired comparisons per agent, Holm-corrected) and secondary analyses were committed before the main run.
+Deviations and clarifications, in order:
+(1) a second agent (Nemotron 3 Ultra, free tier) was stopped after its first chunk of 50 standard-condition conversations, whose results were not inspected, because the free quota allowed one chunk per day; the primary analysis therefore covers one agent and two comparisons;
+(2) after a chunk stalled for about 80 minutes on API calls that never returned, we added a 120-second request timeout and resumed the chunk, with no change to conditions, models, seeds or analysis;
+(3) eight conversations ended in a network error and, as pre-registered, were re-run once; all completed, so no conversation was excluded;
+(4) the echo measure was defined only in one sentence and was operationalized after data collection.
+
 \section{Operator Details}
 \todo{Full dictionaries and probabilities; randomly sampled (not selected) examples per operator from the logs.}
 
