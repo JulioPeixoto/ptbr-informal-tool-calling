@@ -5,3 +5,4 @@ data/raw/
 experiments/log-*.txt
 experiments/DONE
 runs/
+.venv-analysis/

@@ -52,6 +52,12 @@ def main() -> None:
     user_name = register()
     from tau2.cli import main as tau2_main
 
+    # litellm's default request timeout is 6000 s; a hung connection stalled a
+    # whole chunk for over an hour. Fail fast and let tau2's retries take over.
+    import litellm
+
+    litellm.request_timeout = 120
+
     # The communicate-info judge defaults to gpt-5.5 on the OpenAI API. Pin it to
     # one OpenRouter model for every condition unless the caller overrides it.
     if "--communicate-judge" not in tau2_args and "--communicate-scorer" not in tau2_args:
