@@ -16,7 +16,8 @@ $env:OPENROUTER_API_KEY = (Get-Content -Raw 'C:\Users\Julio\AppData\Roaming\Open
 $logDir = Join-Path $repo "runs\main\$Tag"
 New-Item -ItemType Directory -Force $logDir | Out-Null
 Set-Location $tau2
-$condList = $Conditions -split '\s+' | Where-Object { $_ }
+# Force an array: with one condition PowerShell would otherwise splat the string char by char.
+$condList = @($Conditions -split '\s+' | Where-Object { $_ })
 & "$tau2\.venv\Scripts\python.exe" "$repo\experiments\drive.py" --model $Model --tag $Tag --free $Free --conditions @condList *>> (Join-Path $logDir 'driver.stdout.txt')
 $code = $LASTEXITCODE
 $body = @{ payload = "driver $Tag ($Conditions) finished, exit=$code, log=runs\main\$Tag\driver.log" }
