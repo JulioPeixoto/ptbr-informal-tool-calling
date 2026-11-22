@@ -264,12 +264,10 @@ When the informal text hid an error, a mistyped identifier, the agent caught it 
 The perturbation layer makes the same test cheap to repeat for other agents, domains and languages.
 
 \section*{Limitations}
-We tested one agent, an inexpensive open-weight model; a second agent was planned and stopped after one chunk because its free quota allowed only about 50 conversations per day (Appendix~\ref{app:prereg}).
-We tested one domain, airline, whose policies are US-style even when localized, and whose 50 tasks limit statistical power, especially for the amount and date subsets.
-Customers are simulated by one LLM, and the operators approximate informal writing with rules whose probabilities were not calibrated against real customer text; human validation of the perturbed turns is still pending.
-Lookups with a wrong identifier fail loudly in $\tau^2$; we did not test identifiers that silently match another record.
-We measured clarification only for O7, with a simple rule (a question mark in the agent's next message after the failed lookup); we did not measure whether the agent asks before acting on amounts or dates.
-We pinned one communicate-information judge, so absolute scores differ from the official leaderboard.
+\paragraph{Scope.} One agent and one domain (airline, 50 tasks); results may differ for other models and policies, and the amount and date subsets have little power.
+\paragraph{Simulation.} Customers are simulated by one LLM, and the operators are rules whose probabilities were not calibrated against real customer text \todo{remove the second half once human validation is done}.
+\paragraph{Identifiers.} A wrong identifier makes the lookup fail visibly in $\tau^2$; identifiers that silently match another record are untested.
+\paragraph{Measurement.} Clarification is measured only for O7, with a simple rule; absolute scores use a pinned judge and are not comparable to the official leaderboard.
 
 \section*{Ethics Statement}
 All conversations are synthetic and contain no customer data.
