@@ -147,7 +147,7 @@ We therefore report each inference operator on the tasks where it fired, and tre
 
 \paragraph{Analysis plan fixed in advance.}
 Design, hypotheses and analyses were fixed in a commit of our repository before the main run (commit \texttt{6c4c6fe}, to be made public with the code); this is not an external registry such as OSF, and deviations are listed in Appendix~\ref{app:prereg}.
-We stated three hypotheses: (H1) surface perturbation changes task success by less than 10 points in either direction; (H2) inference perturbation reduces task success; (H3) the agent rarely writes with a mistyped identifier ($<5\%$ of conversations) and needs more customer turns.
+We stated three hypotheses, informed by a pilot with the same agent and one trial per task: (H1) surface perturbation changes task success by less than 10 points in either direction; (H2) inference perturbation reduces task success; (H3) the agent rarely writes with a mistyped identifier ($<5\%$ of conversations) and needs more customer turns.
 
 \paragraph{Tasks, models and conditions.}
 All 50 airline tasks of the Brazilian Portuguese $\tau^2$ pack, in three conditions: \emph{standard} (no perturbation), \emph{surface} (O1--O4) and \emph{inference} (O5--O7).
@@ -231,7 +231,7 @@ This measure was defined after data collection (Appendix~\ref{app:prereg}).
 
 \paragraph{Why inference did not hurt.}
 Two features of the setting make these operators easier than they look.
-The airline policy states the current date, so relative dates can be resolved by arithmetic; in the four pilot conversations that failed only under perturbation, which we read in full, the agent had converted every relative date correctly and failed for other reasons.
+The airline policy states the current date, so relative dates can be resolved by arithmetic; in the four pilot conversations that failed only under perturbation (all such cases in that pilot, not a sample), which we read in full, the agent had converted every relative date correctly and failed for other reasons.
 Mistyped identifiers fail loudly: all 114 lookups with a wrong identifier returned an error rather than another customer's record, which prompted the agent to ask.
 Settings where a corrupted value silently matches a different record, or where no current date is given, may behave differently.
 
@@ -264,10 +264,10 @@ When the informal text hid an error, a mistyped identifier, the agent caught it 
 The perturbation layer makes the same test cheap to repeat for other agents, domains and languages.
 
 \section*{Limitations}
-\paragraph{Scope.} One agent and one domain (airline, 50 tasks); results may differ for other models and policies, and the amount and date subsets have little power.
-\paragraph{Simulation.} Customers are simulated by one LLM, and the operators are rules whose probabilities were not calibrated against real customer text \todo{remove the second half once human validation is done}.
+\paragraph{Scope.} One agent and one domain (airline, 50 tasks, with US-style policies even when localized); results may differ for other models and policies, and the amount and date subsets have little power.
+\paragraph{Simulation.} Customers are simulated by one LLM, and the operators are rules whose probabilities were not calibrated against real customer text; no human has yet rated the perturbed turns for naturalness or meaning preservation.
 \paragraph{Identifiers.} A wrong identifier makes the lookup fail visibly in $\tau^2$; identifiers that silently match another record are untested.
-\paragraph{Measurement.} Clarification is measured only for O7, with a simple rule; absolute scores use a pinned judge and are not comparable to the official leaderboard.
+\paragraph{Measurement.} Clarification is measured only for O7, as a question mark in the agent's next message after the failed lookup; absolute scores use a pinned judge and are not comparable to the official leaderboard.
 
 \section*{Ethics Statement}
 All conversations are synthetic and contain no customer data.
@@ -282,9 +282,10 @@ We used AI assistants for coding and for drafting text, which the authors review
 \label{app:prereg}
 The design, hypotheses H1--H3, primary analysis (two paired comparisons per agent, Holm-corrected) and secondary analyses were committed before the main run.
 Deviations:
-(1) the plan named a second agent, which was not completed; its partial run was not analysed, so the primary analysis covers one agent and two comparisons;
-(2) the echo measure was operationalized after data collection.
-Infrastructure failures (one stalled chunk, eight network errors) were resumed or re-run once as planned, without changes to conditions, seeds or analysis; no conversation was excluded.
+(1) the plan named a second agent (Nemotron 3 Ultra, free tier), which the author stopped after one chunk of 50 standard-condition conversations because the free quota allowed about one chunk per day; its partial results were not inspected, so the primary analysis covers one agent and two comparisons;
+(2) the echo measure was operationalized after data collection;
+(3) after one chunk stalled on API calls that never returned, a 120-second request timeout was added during the run, which the plan did not include, and the chunk was resumed.
+Eight conversations that ended in a network error were re-run once as the plan specified; conditions, seeds and analysis did not change, and no conversation was excluded.
 
 \section{Operator Details}
 \label{app:operators}
