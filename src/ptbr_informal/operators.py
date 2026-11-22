@@ -38,6 +38,8 @@ CONDITIONS = {
     "surface": SURFACE,
     "inference": INFERENCE,
     "full": SURFACE + INFERENCE,
+    # Positive control: same surface operators at maximum intensity (rates below).
+    "surface_heavy": SURFACE,
     **{op: (op,) for op in SURFACE + INFERENCE},
 }
 
@@ -126,6 +128,15 @@ class Rates:
     date: float = 1.0
 
 
+# Rates used by conditions that differ from the defaults.
+CONDITION_RATES = {
+    "surface_heavy": Rates(
+        lowercase=1.0, strip_accents=1.0, strip_punct=1.0, abbreviation=1.0,
+        prefix_marker=0.9, suffix_marker=0.9, typo_per_word=0.15,
+    ),
+}
+
+
 @dataclass
 class ConversationState:
     """Per-conversation memory for the inference operators.
@@ -162,6 +173,8 @@ class Perturber:
     def for_condition(cls, condition: str, **kwargs) -> "Perturber":
         if condition not in CONDITIONS:
             raise ValueError(f"unknown condition: {condition}")
+        if "rates" not in kwargs and condition in CONDITION_RATES:
+            kwargs["rates"] = CONDITION_RATES[condition]
         return cls(CONDITIONS[condition], **kwargs)
 
     def rng_for(self, text: str, turn: int) -> random.Random:
