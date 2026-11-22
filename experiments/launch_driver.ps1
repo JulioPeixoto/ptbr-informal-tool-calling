@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Tag,
     [Parameter(Mandatory = $true)][string]$Free,
     [Parameter(Mandatory = $true)][string]$RoutineId,
-    [Parameter(Mandatory = $true)][string]$WaitId,
+    [string]$WaitId = '',
     [string]$Conditions = 'standard surface inference'
 )
 # Runs one main-run driver, then wakes the OpenBot routine with a short payload.
@@ -19,7 +19,9 @@ Set-Location $tau2
 $condList = $Conditions -split '\s+' | Where-Object { $_ }
 & "$tau2\.venv\Scripts\python.exe" "$repo\experiments\drive.py" --model $Model --tag $Tag --free $Free --conditions @condList *>> (Join-Path $logDir 'driver.stdout.txt')
 $code = $LASTEXITCODE
-$payload = @{ payload = "driver $Tag ($Conditions) finished, exit=$code, log=runs\main\$Tag\driver.log"; waitId = $WaitId } | ConvertTo-Json -Compress
+$body = @{ payload = "driver $Tag ($Conditions) finished, exit=$code, log=runs\main\$Tag\driver.log" }
+if ($WaitId) { $body.waitId = $WaitId }
+$payload = $body | ConvertTo-Json -Compress
 $base = (Get-Content -Raw 'C:\Users\Julio\AppData\Roaming\OpenBot\automation\url').Trim()
 $token = (Get-Content -Raw 'C:\Users\Julio\AppData\Roaming\OpenBot\automation\token').Trim()
 Invoke-RestMethod -Method Post -Uri ($base + "/v1/agents/agent-141d5bef-1f71-4626-a2d4-7e72fb1a0c4d/routines/$RoutineId/run") -Headers @{ Authorization = 'Bearer ' + $token } -ContentType 'application/json' -Body $payload | Out-Null
