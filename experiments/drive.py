@@ -72,6 +72,8 @@ def main() -> None:
     ap.add_argument("--tag", required=True)
     ap.add_argument("--free", choices=["yes", "no"], required=True)
     ap.add_argument("--trials", type=int, default=3)
+    ap.add_argument("--conditions", nargs="+", default=CONDITIONS,
+                    help="conditions to run, in this order within each trial")
     ap.add_argument("--concurrency", type=int, default=4)
     ap.add_argument("--min-budget", type=float, default=0.40)
     ap.add_argument("--free-reserve", type=int, default=450)  # ~50 conversations x ~9 requests
@@ -83,7 +85,7 @@ def main() -> None:
     log(f"start model={a.model} trials={a.trials}", logf)
 
     for t in range(a.trials):
-        for cond in CONDITIONS:
+        for cond in a.conditions:
             save = f"main-{a.tag}-{cond}-t{t}"
             if done(save):
                 log(f"skip {save} (complete)", logf)
