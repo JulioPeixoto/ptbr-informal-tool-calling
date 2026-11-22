@@ -288,6 +288,29 @@ Deviations and clarifications, in order:
 (4) the echo measure was defined only in one sentence and was operationalized after data collection.
 
 \section{Operator Details}
-\todo{Full dictionaries and probabilities; randomly sampled (not selected) examples per operator from the logs.}
+\label{app:operators}
+
+\paragraph{Order and protection.}
+For each customer turn, inference operators run first on the original text (O7, then O5, then O6); their outputs and all protected spans (Table~\ref{tab:operators}) are then masked, and surface operators run in the order O2, O3, O1, O4.
+The ``before'' text of an O1 edit therefore already contains O2 and O3 output.
+Randomness comes from a generator seeded with the run seed, the turn index and the turn text.
+
+\paragraph{Parameters.}
+O1 lowercases the turn with probability 0.9, strips accents (including \ex{ç}) with probability 0.8 and removes commas, periods, colons, semicolons and exclamation marks with probability 0.7.
+O2 replaces each occurrence of 32 dictionary entries with probability 0.8, choosing uniformly among the listed forms when there are several: \ex{você}$\rightarrow$\ex{vc}, \ex{vocês}$\rightarrow$\ex{vcs}, \ex{também}$\rightarrow$\ex{tb}/\ex{tbm}, \ex{porque}, \ex{por que}, \ex{por quê}$\rightarrow$\ex{pq}, \ex{que}$\rightarrow$\ex{q}, \ex{não}$\rightarrow$\ex{n}/\ex{nao}, \ex{está}$\rightarrow$\ex{ta}/\ex{tá}, \ex{estou}$\rightarrow$\ex{to}/\ex{tô}, \ex{estava}$\rightarrow$\ex{tava}, \ex{para}$\rightarrow$\ex{pra}, \ex{para o}$\rightarrow$\ex{pro}, \ex{para a}$\rightarrow$\ex{pra}, \ex{beleza}$\rightarrow$\ex{blz}, \ex{obrigado}$\rightarrow$\ex{obg}/\ex{vlw}, \ex{obrigada}$\rightarrow$\ex{obg}/\ex{brigada}, \ex{quando}$\rightarrow$\ex{qdo}/\ex{qnd}, \ex{mensagem}$\rightarrow$\ex{msg}, \ex{hoje}$\rightarrow$\ex{hj}, \ex{mesmo}$\rightarrow$\ex{msm}, \ex{tudo}$\rightarrow$\ex{td}, \ex{comigo}$\rightarrow$\ex{cmg}, \ex{qualquer}$\rightarrow$\ex{qlqr}, \ex{quanto}$\rightarrow$\ex{qto}, \ex{verdade}$\rightarrow$\ex{vdd}, \ex{depois}$\rightarrow$\ex{dps}, \ex{por favor}$\rightarrow$\ex{pfv}/\ex{pf}, \ex{certeza}$\rightarrow$\ex{ctz}, \ex{nada}$\rightarrow$\ex{nd}, \ex{beijos}$\rightarrow$\ex{bjs}, \ex{tranquilo}$\rightarrow$\ex{suave}.
+O3 adds a prefix marker (\ex{mano}, \ex{tipo}, \ex{entao}, \ex{ah}, \ex{olha}) and a suffix marker (\ex{kkk}, \ex{blz?}, \ex{pfv}, \ex{rs}, \ex{ne}), each with probability 0.35; a suffix goes before a trailing control token.
+O4 alters each word of four or more letters with probability 0.05, keeping the first letter.
+O5 and O6 rewrite every eligible first mention; O7 alters at most one identifier per conversation.
+
+\paragraph{Random examples.}
+Table~\ref{tab:examples} shows two edits per operator drawn uniformly at random (seed 2026) from all edits in the surface and inference conditions of the main run; long texts are cut at 60 characters.
+
+\begin{table*}[t]
+\centering
+\small
+\input{appendix_examples}
+\caption{Randomly sampled operator edits from the main run (not selected by hand). O3 inserts a marker, so its ``before'' is empty.}
+\label{tab:examples}
+\end{table*}
 
 \end{document}
