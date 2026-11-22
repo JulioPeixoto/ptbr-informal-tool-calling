@@ -43,7 +43,8 @@ For an agent that acts, the cost of misunderstanding is not a worse reply but a 
 Evaluation has not followed.
 Conversational tool-use benchmarks pose requests in standard written English \citep{yao2024taubench,barres2025tau2}, and their multilingual extensions localize content into standard written forms of other languages \citep{uhlig2026taubenchlilt}.
 Robustness studies of tool-calling agents perturb user input with typos and paraphrases in single-turn function calling \citep{rabinovich2025robustness,zhou2026agentrobustbench}, or inject ambiguity, topic shifts and contradictions into multi-turn tasks \citep{wang2026agentnoisebench}, or remove and corrupt task information \citep{xu2026agentperturb}.
-None of these studies reports results for Portuguese, none separates changes of form from changes that require the agent to infer or confirm something, and none keeps the simulated user's own memory clean, so changes in the user's later behaviour can confound the measured effect.
+Closest to our setting, a metamorphic test of tool-calling agents finds that switching a request from English to Portuguese changes behaviour far more often than paraphrase or typing noise \citep{amorim2026trigger}; it evaluates single prompts and translated requests, not register within Portuguese.
+None of these studies varies register within one language in multi-turn conversations, none separates changes of form from changes that require the agent to infer or confirm something, and none keeps the simulated user's own memory clean, so changes in the user's later behaviour can confound the measured effect.
 Benchmarks for Brazilian Portuguese evaluate chat quality on real user conversations \citep{prosa2026} or variety bias between European and Brazilian Portuguese \citep{p3b3_2026}, not actions.
 
 We study one question: \emph{when the same request is written in informal Brazilian Portuguese, do tool-calling agents act differently, and where do the errors land?}
@@ -242,6 +243,7 @@ AgentRobustBench \citep{zhou2026agentrobustbench} applies 22 perturbations to si
 ToolRobustBench \citep{zheng2026toolrobustbench} perturbs each stage of tool calling and finds tool-output perturbations the most damaging.
 AgentNoiseBench \citep{wang2026agentnoisebench} injects user-side ambiguity, topic shifts, contradictions and redundancy, and tool-side noise, into multi-turn tasks including $\tau^2$-bench, and finds tool-side noise more damaging.
 AgentPerturb \citep{xu2026agentperturb} removes, adds or corrupts information in task files and finds missing user information the most damaging.
+\citet{amorim2026trigger} applies meaning-preserving transformations to single tool-calling prompts for two open models and finds English-to-Portuguese language switching the most disruptive, altering behaviour in up to 41\% of tasks, mostly in the arguments; we instead hold the language fixed and vary register within Portuguese, inside multi-turn conversations.
 Our finding that form-only changes to user text cost little agrees with the small effect of observation perturbations in AgentRobustBench.
 We differ in three ways: we study register in a language other than English, we separate meaning-preserving form changes from changes that require inference, and we perturb inside a live conversation while keeping the simulator's memory clean.
 
