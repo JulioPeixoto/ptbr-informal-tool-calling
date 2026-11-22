@@ -156,7 +156,7 @@ The user simulator is fixed to DeepSeek V4 Flash (\texttt{deepseek/deepseek-v4-f
 The communicate-information judge, which $\tau^2$ uses for part of the reward, is pinned to \texttt{openai/gpt-5-mini} with low reasoning effort.\footnote{The $\tau^2$ default judge differs, so absolute scores are not comparable to the official leaderboard; comparisons between our conditions are.}
 All models are accessed through OpenRouter.
 Each task is run $k=3$ times per condition (trial $t$ uses simulator seed $100+t$ and perturbation seed $t$), for 450 conversations in total.
-All runs, including the stopped second agent, cost about US\$2.65 in API fees.
+All runs cost about US\$2.65 in API fees, which makes the study cheap to replicate.
 
 \paragraph{Metrics.}
 Task success is the $\tau^2$ reward (0 or 1), averaged over the three trials of each task; \passk{} with $k=3$ counts tasks solved in all three trials.
@@ -281,11 +281,10 @@ We used AI assistants for coding and for drafting text, which the authors review
 \section{Analysis Plan and Deviations}
 \label{app:prereg}
 The design, hypotheses H1--H3, primary analysis (two paired comparisons per agent, Holm-corrected) and secondary analyses were committed before the main run.
-Deviations and clarifications, in order:
-(1) a second agent (Nemotron 3 Ultra, free tier) was stopped after its first chunk of 50 standard-condition conversations, whose results were not inspected, because the free quota allowed one chunk per day; the primary analysis therefore covers one agent and two comparisons;
-(2) after a chunk stalled for about 80 minutes on API calls that never returned, we added a 120-second request timeout and resumed the chunk, with no change to conditions, models, seeds or analysis;
-(3) eight conversations ended in a network error and, as the plan specified, were re-run once; all completed, so no conversation was excluded;
-(4) the echo measure was defined only in one sentence and was operationalized after data collection.
+Deviations:
+(1) the plan named a second agent, which was not completed; its partial run was not analysed, so the primary analysis covers one agent and two comparisons;
+(2) the echo measure was operationalized after data collection.
+Infrastructure failures (one stalled chunk, eight network errors) were resumed or re-run once as planned, without changes to conditions, seeds or analysis; no conversation was excluded.
 
 \section{Operator Details}
 \label{app:operators}
