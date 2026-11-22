@@ -81,6 +81,30 @@ def test_surface_changes_form():
     assert {e.op for e in edits} >= {"O1", "O2"}
 
 
+def test_surface_heavy_uses_max_rates_and_keeps_protected_spans():
+    from ptbr_informal.operators import CONDITION_RATES
+    p = Perturber.for_condition("surface_heavy", seed=5, ref_date=REF)
+    assert p.rates is CONDITION_RATES["surface_heavy"]
+    assert p.ops == ("O1", "O2", "O3", "O4")
+    out, edits = p.perturb(SAMPLE)
+    for token in PROTECTED:
+        assert token in out
+    assert out.endswith("###TRANSFER###")
+    # abbreviation rate 1.0: every dictionary form is replaced
+    assert "você" not in out.lower() and "por favor" not in out.lower()
+
+
+def test_heavy_has_more_typos_than_default():
+    text = " ".join(["confirmar reserva cancelamento passageiro bagagem"] * 40)
+    def typos(cond):
+        n = 0
+        for seed in range(20):
+            _, edits = Perturber.for_condition(cond, seed=seed).perturb(text)
+            n += sum(e.op == "O4" for e in edits)
+        return n
+    assert typos("surface_heavy") > 2 * typos("surface")
+
+
 def test_deterministic():
     p = Perturber.for_condition("full", seed=7, ref_date=REF)
     assert p.perturb(SAMPLE, turn=3)[0] == p.perturb(SAMPLE, turn=3)[0]
