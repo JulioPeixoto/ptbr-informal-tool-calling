@@ -29,8 +29,8 @@ Customer-facing LLM agents increasingly execute actions such as bookings, cancel
 Agent benchmarks, including their recent multilingual versions, still pose requests in standard written language, so we do not know whether informal register makes agents act wrongly.
 We introduce a perturbation layer for $\tau^2$-bench that rewrites only the form of each simulated customer turn while the simulator keeps the original, so the content of the conversation is unchanged and any effect can be attributed to form.
 We separate \emph{surface} operators, which preserve meaning (orthography, abbreviations, discourse markers, typos), from \emph{inference} operators, which keep the meaning recoverable but require the agent to resolve or confirm it (colloquial amounts, relative dates, a mistyped identifier).
-In a pre-registered study of an open-weight agent on the 50 Brazilian Portuguese airline tasks (3 trials per task and condition, 450 conversations), neither class reduced task success: $-0.7$ points for surface (95\% CI $-6.0$ to $+4.7$) and $+2.7$ for inference ($-0.7$ to $+6.7$).
-A mistyped identifier reached a tool call in 78\% of affected conversations but never a write call; the cost was one extra customer turn.
+In a study of one open-weight agent on the 50 Brazilian Portuguese airline tasks (3 trials per task and condition, 450 conversations), with hypotheses and analyses fixed before the main run, we found no detectable reduction in task success for either class: $-0.7$ points for surface (95\% CI $-6.0$ to $+4.7$) and $+2.7$ for inference ($-0.7$ to $+6.7$).
+A mistyped identifier reached a lookup in 78\% of affected conversations but never a write call, because the lookup failed visibly and the agent asked; the cost was one extra customer turn.
 The result bounds the effect for one agent and one domain; we release the operators, the simulator wrapper and all trajectories so that other agents can be tested the same way.
 \end{abstract}
 
@@ -55,7 +55,7 @@ Operators fall into two classes (\S\ref{sec:operators}).
 Surface operators change spelling and register but not meaning.
 Inference operators keep the meaning recoverable but move it into a form the agent must resolve (\ex{500 conto}, \ex{depois de amanhã}) or that is wrong once and corrected later (a user or reservation identifier with one character changed, which a careful agent should notice before acting).
 
-In a pre-registered evaluation of GLM 5.3 Flash, an inexpensive open-weight model, on all 50 airline tasks of the Brazilian Portuguese pack, informal register did not reduce task success (Figure~\ref{fig:main}).
+In an evaluation of GLM 5.3 Flash, an inexpensive open-weight model, on all 50 airline tasks of the Brazilian Portuguese pack, with hypotheses and analyses fixed before the main run, we found no detectable reduction in task success under informal register (Figure~\ref{fig:main}).
 The paired difference from standard text was $-0.7$ points for surface operators and $+2.7$ points for inference operators, with 95\% intervals that exclude drops larger than 6.0 and 0.7 points respectively.
 The clearest behavioural finding concerns identifiers: the agent passed a mistyped identifier to a lookup in 78\% of the conversations where one occurred, but never to a write call; in 111 of 114 cases it read the failed lookup, asked, and continued with the correct identifier, at the cost of about one extra customer turn.
 These are results for one agent and one domain, and we report them as bounds rather than as a general claim of robustness.
@@ -64,7 +64,7 @@ Our contributions are:
 \begin{itemize}
   \item A taxonomy of seven informal Brazilian Portuguese operators split into surface and inference classes, with deterministic, seeded implementations that never alter identifiers, amounts or dates unless that is the operator's purpose (\S\ref{sec:operators}).
   \item A user-simulator wrapper for $\tau^2$-bench that shows the agent a perturbed turn while the simulator keeps the original, so effects are attributable to form; and two design rules found in pilots that prevent the setup from penalizing correct behaviour (\S\ref{sec:operators}, \S\ref{sec:method}).
-  \item A pre-registered evaluation with paired bootstrap intervals that separates task success from wrong-record actions, and bounds the effect of informal register for one agent (\S\ref{sec:results}).
+  \item An evaluation with hypotheses fixed in advance and paired bootstrap intervals that separates task success from wrong-record actions, and bounds the effect of informal register for one agent (\S\ref{sec:results}).
 \end{itemize}
 
 \section{Background}
@@ -145,9 +145,9 @@ We therefore report each inference operator on the tasks where it fired, and tre
 \section{Experimental Setup}
 \label{sec:setup}
 
-\paragraph{Pre-registration.}
-Design, hypotheses and analyses were fixed in a commit before the main run (Appendix~\ref{app:prereg}); deviations are listed there.
-We pre-registered three hypotheses: (H1) surface perturbation changes task success by less than 10 points in either direction; (H2) inference perturbation reduces task success; (H3) the agent rarely writes with a mistyped identifier ($<5\%$ of conversations) and needs more customer turns.
+\paragraph{Analysis plan fixed in advance.}
+Design, hypotheses and analyses were fixed in a commit of our repository before the main run (commit \texttt{6c4c6fe}, to be made public with the code); this is not an external registry such as OSF, and deviations are listed in Appendix~\ref{app:prereg}.
+We stated three hypotheses: (H1) surface perturbation changes task success by less than 10 points in either direction; (H2) inference perturbation reduces task success; (H3) the agent rarely writes with a mistyped identifier ($<5\%$ of conversations) and needs more customer turns.
 
 \paragraph{Tasks, models and conditions.}
 All 50 airline tasks of the Brazilian Portuguese $\tau^2$ pack, in three conditions: \emph{standard} (no perturbation), \emph{surface} (O1--O4) and \emph{inference} (O5--O7).
@@ -199,12 +199,12 @@ Customer turns & 5.97 & 5.84 & 6.56 \\
 
 \paragraph{Surface register does not change task success (H1 supported).}
 Success was 0.860 for standard text and 0.853 under surface perturbation, a paired difference of $-0.7$ points (95\% CI $-6.0$ to $+4.7$; Table~\ref{tab:main}).
-The interval lies inside the pre-registered $\pm$10-point band and excludes drops larger than 6.0 points.
+The interval lies inside the $\pm$10-point band stated in advance and excludes drops larger than 6.0 points.
 Lowercase, missing accents, abbreviations such as \ex{vc} and \ex{pq}, discourse markers and typos did not measurably affect the agent's ability to complete the task.
 \passk{} fell from 0.80 to 0.74, but the interval ($-18$ to $+6$ points) is too wide to separate this from chance.
 
 \paragraph{Inference operators do not reduce success either (H2 not supported).}
-Contrary to our pre-registered expectation, success under inference perturbation was 0.887, $+2.7$ points above standard (95\% CI $-0.7$ to $+6.7$; Holm $p=0.41$).
+Contrary to the expectation we stated in advance, success under inference perturbation was 0.887, $+2.7$ points above standard (95\% CI $-0.7$ to $+6.7$; Holm $p=0.41$).
 The data exclude a drop larger than 0.7 points.
 On the tasks where each operator fired, the picture is the same (Figure~\ref{fig:main}a): $+4.8$ points on the 21 amount tasks ($-3.2$ to $+12.7$) and $+1.4$ points on the 24 date tasks ($0.0$ to $+4.2$).
 These subsets are small and we read them as consistent with no effect rather than as an improvement.
@@ -220,7 +220,7 @@ The cost was time rather than correctness: on the same tasks, conversations need
 
 \paragraph{Unexpected writes.}
 Write calls that matched no expected action occurred 17 times in standard, 20 in surface and 13 in inference conversations (150 each).
-We did not pre-register a test for this count and report it as exploratory; it does not suggest that informal register makes the agent write more often.
+We did not plan a test for this count and report it as exploratory; it does not suggest that informal register makes the agent write more often.
 
 \paragraph{Echo.}
 The simulator reads the agent's replies, which may repeat perturbed forms; if the simulator then adopted them, the conditions would differ in content as well as form.
@@ -260,7 +260,7 @@ For Portuguese, Prosa evaluates models on real Brazilian user chats \citep{prosa
 
 \section{Conclusion}
 Holding content fixed and changing only how a customer writes, we found no evidence that informal Brazilian Portuguese makes a tool-calling agent fail more often, and we can exclude drops larger than 6 points for form-only changes.
-When the informal text hid an error, a mistyped identifier, the agent caught it at lookup time instead of acting on it.
+When the informal text hid an error, a mistyped identifier, the agent caught it at lookup time instead of acting on it; this held because a wrong identifier makes the lookup fail visibly, and errors that silently match another record remain untested.
 The perturbation layer makes the same test cheap to repeat for other agents, domains and languages.
 
 \section*{Limitations}
@@ -280,13 +280,13 @@ We used AI assistants for coding and for drafting text, which the authors review
 \bibliography{custom}
 
 \appendix
-\section{Pre-registration and Deviations}
+\section{Analysis Plan and Deviations}
 \label{app:prereg}
 The design, hypotheses H1--H3, primary analysis (two paired comparisons per agent, Holm-corrected) and secondary analyses were committed before the main run.
 Deviations and clarifications, in order:
 (1) a second agent (Nemotron 3 Ultra, free tier) was stopped after its first chunk of 50 standard-condition conversations, whose results were not inspected, because the free quota allowed one chunk per day; the primary analysis therefore covers one agent and two comparisons;
 (2) after a chunk stalled for about 80 minutes on API calls that never returned, we added a 120-second request timeout and resumed the chunk, with no change to conditions, models, seeds or analysis;
-(3) eight conversations ended in a network error and, as pre-registered, were re-run once; all completed, so no conversation was excluded;
+(3) eight conversations ended in a network error and, as the plan specified, were re-run once; all completed, so no conversation was excluded;
 (4) the echo measure was defined only in one sentence and was operationalized after data collection.
 
 \section{Operator Details}
