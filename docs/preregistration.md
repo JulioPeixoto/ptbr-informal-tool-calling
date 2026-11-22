@@ -35,3 +35,19 @@ These were informed by pilot 2 (one model, k=1), which is reported separately as
 - **20/11/2026, ~22:00 (infrastructure only):** a chunk (inference, trial 1) stalled for ~80 min on API calls that never returned (litellm's default timeout is 6000 s). A 120 s per-request timeout was added to `run.py` (commit `61a185b`) and the driver resumed the chunk; conditions, models, seeds and analysis are unchanged.
 - **21/11/2026 (exclusion rule applied, not a deviation):** 8 conversations of inference, trial 2 ended in `infrastructure_error` (DNS failure, ~13:18). They were re-run once with tau2 `--auto-resume` (same seeds) and all 8 completed, so no simulation is excluded.
 - **21/11/2026 (operationalisation after data collection):** the echo measure was not specified beyond one sentence; `experiments/secondary.py` fixes it (forms written by O2–O7 searched as whole words in the simulator's unperturbed text of later turns of the same conversation). It is reported as defined after data collection.
+
+## Run 2 — fixed 22/11/2026, before any run-2 data was collected
+Motivation: review rounds 1–2 asked for more agents (STIL papers use 2–4 models) and a positive control showing the layer can detect an effect. The paper now frames all agents as low-cost models.
+
+### Design
+- **Agents added:** `qwen/qwen3.7-flash` and `openai/gpt-5-nano`, same domain (airline pt, 50 tasks), same simulator (`deepseek/deepseek-v4-flash`), judge, seeds and conditions (standard, surface, inference), k = 3.
+- **Positive control:** condition `surface_heavy` (O1–O4 at maximum intensity: orthography, abbreviation and marker steps always on, markers 0.9, typo rate 0.15 per word; commit 84a0c2e) for `z-ai/glm-5.3-flash`, k = 3, compared with that agent's existing standard chunks (same seeds).
+- **Smoke test (not analysed for effects):** 2 standard-condition tasks per candidate. `meta-llama/llama-3.1-8b-instruct` solved 0/2 and is excluded because a near-zero baseline leaves no room to measure a drop.
+
+### Hypotheses
+- H1–H3 as above, tested separately for each new agent.
+- **H4 (sensitivity):** `surface_heavy` reduces GLM 5.3 Flash task success relative to standard (paired difference < 0). If the 95% CI includes 0, we report that the layer did not detect an effect even at maximum surface intensity.
+
+### Analysis
+- Same paired bootstrap per agent. Holm correction across all primary comparisons of the paper: 2 per agent × 3 agents + H4 = 7.
+- If the budget stops a run early, completed trials are analysed (trial-major order keeps them balanced).
