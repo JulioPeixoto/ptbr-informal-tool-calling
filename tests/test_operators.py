@@ -131,6 +131,11 @@ def test_existing_conditions_unchanged_by_dropout_code():
         assert all(e.op != "D1" for e in edits)
 
 
+def test_standard_rerun_is_identity():
+    p = Perturber.for_condition("standard_rerun", ref_date=REF)
+    assert p.perturb(SAMPLE) == (SAMPLE, [])
+
+
 def test_deterministic():
     p = Perturber.for_condition("full", seed=7, ref_date=REF)
     assert p.perturb(SAMPLE, turn=3)[0] == p.perturb(SAMPLE, turn=3)[0]
