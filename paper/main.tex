@@ -160,7 +160,7 @@ A second run, fixed in a later commit (\texttt{213ea46}) after the first agent's
 \paragraph{Tasks, models and conditions.}
 All 50 airline tasks of the Brazilian Portuguese $\tau^2$ pack, in three conditions: \emph{standard} (no perturbation), \emph{surface} (O1--O4) and \emph{inference} (O5--O7).
 We test three low-cost agents from three providers: GLM 5.3 Flash (\texttt{z-ai/glm-5.3-flash}), Qwen 3.7 Flash (\texttt{qwen/qwen3.7-flash}) and GPT-5 nano (\texttt{openai/gpt-5-nano}).
-A fourth candidate, Llama 3.1 8B Instruct, solved 0 of 2 standard tasks in a smoke test and was excluded before the run, because a near-zero baseline leaves no room to measure a drop.
+We chose agents by availability on OpenRouter, tool-calling support and low price, within our budget. A fourth candidate, Llama 3.1 8B Instruct, solved 0 of 2 standard tasks in a smoke test and was excluded before the run, because a near-zero baseline leaves no room to measure a drop; excluding weak candidates favours agents that can already do the task.
 For the intensity stress test, a fourth condition, \emph{surface (heavy)}, applies O1--O4 at maximum intensity (lowercasing, accent removal, punctuation removal and every dictionary abbreviation always applied; prefix and suffix markers each with probability 0.9; typos in 15\% of words of four or more letters, against 5\% in \emph{surface}) and is run for GLM 5.3 Flash only.
 The user simulator is fixed to DeepSeek V4 Flash (\texttt{deepseek/deepseek-v4-flash}), chosen in a pilot over \texttt{gpt-4.1-nano}, which looped until the step limit.
 The communicate-information judge, which $\tau^2$ uses for part of the reward, is pinned to \texttt{openai/gpt-5-mini} with low reasoning effort.\footnote{The $\tau^2$ default judge differs, so absolute scores are not comparable to the official leaderboard; comparisons between our conditions are.}
@@ -183,7 +183,7 @@ Multiple trials per task follow the recommendation of \citet{bjarnason2026random
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_bars.pdf}
-\caption{Task success per agent and condition on the 50 airline tasks (per-task mean over 3 trials, then mean over tasks). Error bars are 95\% paired bootstrap intervals of each condition's difference from standard, drawn around that condition's bar. \emph{Surface (heavy)} is the intensity stress test, run for GLM 5.3 Flash only.}
+\caption{Task success per agent and condition on the 50 airline tasks (per-task mean over 3 trials, then mean over tasks). Whiskers show the standard bar plus the 95\% paired bootstrap interval of each condition's difference from standard, so a whisker that reaches the standard level means no detectable difference. \emph{Surface (heavy)} is the intensity stress test, run for GLM 5.3 Flash only.}
 \label{fig:main}
 \end{figure*}
 
@@ -214,7 +214,7 @@ GPT-5 nano & standard & 0.387 & -- & -- & 0.20 & -- & 7.91 \\
 \end{table*}
 
 \paragraph{Surface register: no detectable drop in mean success (H1 supported for two of three agents).}
-For GLM 5.3 Flash and GPT-5 nano the paired difference from standard was $-0.7$ points (95\% CI $-6.0$ to $+4.7$) and $0.0$ points ($-8.7$ to $+8.0$); both intervals lie inside the $\pm$10-point band stated in advance (Table~\ref{tab:main}, Figure~\ref{fig:main}).
+For GLM 5.3 Flash and GPT-5 nano the paired difference from standard was $-0.7$ points (95\% CI $-6.0$ to $+4.7$) and $0.0$ points ($-8.7$ to $+8.0$); both intervals lie inside the $\pm$10-point band stated in advance (Table~\ref{tab:main}, Figure~\ref{fig:main}). This band, chosen from the pilot, is wide: 10 points would be a large drop in production, so H1 means ``within $\pm$10'', not equivalence. No agent's interval fits within $\pm$5 points.
 For Qwen 3.7 Flash success was 5.3 points lower ($-11.3$ to $+0.7$; Holm $p=0.53$); the interval includes zero.
 The interval includes zero but extends past $-10$, so H1 is not supported for this agent: the data neither show a drop nor exclude one of up to 11 points.
 In a secondary analysis, Qwen 3.7 Flash solved fewer tasks in all three trials under surface perturbation: \passk{} fell from 0.70 to 0.50 ($-20$ points, $-32$ to $-8$; $p=0.002$, and $0.015$ after Holm correction across the seven \passk{} comparisons, a family we chose after seeing the data).
