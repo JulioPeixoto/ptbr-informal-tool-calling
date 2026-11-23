@@ -44,6 +44,8 @@ CONDITIONS = {
     "surface_heavy": SURFACE,
     # Destructive sanity control: a condition that should hurt any agent.
     "dropout": CONTROL,
+    # No perturbation, run with fresh seeds: measures run-to-run noise of standard.
+    "standard_rerun": (),
     **{op: (op,) for op in SURFACE + INFERENCE},
 }
 
