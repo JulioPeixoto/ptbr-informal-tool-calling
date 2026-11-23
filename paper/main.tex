@@ -1,4 +1,4 @@
-% Draft 2 -- main run of one agent written up. Remaining \todo{} items are
+% Draft 3 -- three low-cost agents and the positive control written up. Remaining \todo{} items are
 % NOT done (human validation, operator calibration). Do not cite this draft.
 \documentclass[11pt]{article}
 \usepackage[review]{acl}   % switch to [final] for arXiv / camera-ready
@@ -17,7 +17,7 @@
 \newcommand{\passk}{pass\textsuperscript{$\wedge$}$k$}
 \newcommand{\ex}[1]{\textit{#1}}
 
-\title{Same Request, Different Register: A Controlled Test of\\a Tool-Calling Agent on Informal Brazilian Portuguese}
+\title{Same Request, Different Register: A Controlled Test of\\Low-Cost Tool-Calling Agents on Informal Brazilian Portuguese}
 
 \author{Anonymous submission}
 
@@ -29,9 +29,12 @@ Customer-facing LLM agents increasingly execute actions such as bookings, cancel
 Agent benchmarks, including their recent multilingual versions, still pose requests in standard written language, so we do not know whether informal register makes agents act wrongly.
 We introduce a perturbation layer for $\tau^2$-bench that rewrites only the form of each simulated customer turn while the simulator keeps the original, so the content of the conversation is unchanged and any effect can be attributed to form.
 We separate \emph{surface} operators, which preserve meaning (orthography, abbreviations, discourse markers, typos), from \emph{inference} operators, which keep the meaning recoverable but require the agent to resolve or confirm it (colloquial amounts, relative dates, a mistyped identifier).
-In a study of one open-weight agent on the 50 Brazilian Portuguese airline tasks (3 trials per task and condition, 450 conversations), with hypotheses and analyses fixed before the main run, we found no detectable reduction in task success for either class: $-0.7$ points for surface (95\% CI $-6.0$ to $+4.7$) and $+2.7$ for inference ($-0.7$ to $+6.7$).
-A mistyped identifier reached a lookup in 78\% of affected conversations but never a write call, because the lookup failed visibly and the agent asked; the cost was one extra customer turn.
-The result bounds the effect for one agent and one domain; we release the operators, the simulator wrapper and all trajectories so that other agents can be tested the same way.
+We test three low-cost agents (GLM 5.3 Flash, Qwen 3.7 Flash and GPT-5 nano) on the 50 Brazilian Portuguese airline tasks (3 trials per task and condition, 1{,}500 conversations), with hypotheses and analyses fixed before each run.
+No agent showed a detectable change in mean task success for either class: differences ranged from $-5.3$ to $0.0$ points for surface and from $-0.7$ to $+2.7$ for inference, and every 95\% interval included zero.
+In a secondary measure, Qwen 3.7 Flash solved fewer tasks in all three trials under surface perturbation (\passk{} $-20$ points, 95\% CI $-32$ to $-8$).
+A mistyped identifier never changed a wrong record: two agents never wrote with it, and GPT-5 nano's six attempts (4\%) were rejected because the identifier did not exist.
+Surface perturbation at maximum intensity left GLM 5.3 Flash's success unchanged ($0.0$ points, $-4.7$ to $+6.0$), so we cannot yet show that the setup detects real effects of form.
+We release the operators, the simulator wrapper and all trajectories so that other agents can be tested the same way.
 \end{abstract}
 
 \section{Introduction}
@@ -55,16 +58,19 @@ Operators fall into two classes (\S\ref{sec:operators}).
 Surface operators change spelling and register but not meaning.
 Inference operators keep the meaning recoverable but move it into a form the agent must resolve (\ex{500 conto}, \ex{depois de amanhã}) or that is wrong once and corrected later (a user or reservation identifier with one character changed, which a careful agent should notice before acting).
 
-In an evaluation of GLM 5.3 Flash, an inexpensive open-weight model, on all 50 airline tasks of the Brazilian Portuguese pack, with hypotheses and analyses fixed before the main run, we found no detectable reduction in task success under informal register (Figure~\ref{fig:main}).
-The paired difference from standard text was $-0.7$ points for surface operators and $+2.7$ points for inference operators, with 95\% intervals that exclude drops larger than 6.0 and 0.7 points respectively.
-The clearest behavioural finding concerns identifiers: the agent passed a mistyped identifier to a lookup in 78\% of the conversations where one occurred, but never to a write call; in 111 of 114 cases it read the failed lookup, asked, and continued with the correct identifier, at the cost of about one extra customer turn.
-These are results for one agent and one domain, and we report them as bounds rather than as a general claim of robustness.
+We focus on low-cost models, which are attractive for high-volume customer messaging because each conversation needs many model calls.
+In an evaluation of three of them, GLM 5.3 Flash, Qwen 3.7 Flash and GPT-5 nano, on all 50 airline tasks of the Brazilian Portuguese pack, with hypotheses and analyses fixed before each run, we found no detectable change in mean task success under informal register (Figure~\ref{fig:main}).
+For surface operators the paired difference from standard text ranged from $-5.3$ to $0.0$ points; for two agents the 95\% interval stays within $\pm$10 points, while for Qwen 3.7 Flash it reaches $-11.3$, and this agent also solved fewer tasks consistently across trials.
+For inference operators differences ranged from $-0.7$ to $+2.7$ points.
+The clearest behavioural finding concerns identifiers: agents often passed a mistyped identifier to a lookup, which failed visibly and led them to ask, but none changed a wrong record; two never wrote with it, and GPT-5 nano's few attempts were rejected.
+A positive control, surface perturbation at maximum intensity, did not change the first agent's success either.
+These are results for three low-cost agents and one domain, and we report them as bounds rather than as a general claim of robustness.
 
 Our contributions are:
 \begin{itemize}
   \item A taxonomy of seven informal Brazilian Portuguese operators split into surface and inference classes, with deterministic, seeded implementations that never alter identifiers, amounts or dates unless that is the operator's purpose (\S\ref{sec:operators}).
   \item A user-simulator wrapper for $\tau^2$-bench that shows the agent a perturbed turn while the simulator keeps the original, so effects are attributable to form; and two design rules found in pilots that prevent the setup from penalizing correct behaviour (\S\ref{sec:operators}, \S\ref{sec:method}).
-  \item An evaluation with hypotheses fixed in advance and paired bootstrap intervals that separates task success from wrong-record actions, and bounds the effect of informal register for one agent (\S\ref{sec:results}).
+  \item An evaluation of three low-cost agents with hypotheses fixed in advance, paired bootstrap intervals and a positive control, which separates task success from wrong-record actions and bounds the effect of informal register (\S\ref{sec:results}).
 \end{itemize}
 
 \section{Background}
@@ -286,8 +292,10 @@ Rule-based dialect transformation has been used to stress-test English NLP syste
 For Portuguese, Prosa evaluates models on real Brazilian user chats \citep{prosa2026} and P3B3 measures European versus Brazilian variety bias \citep{p3b3_2026}.
 
 \section{Conclusion}
-Holding content fixed and changing only how a customer writes, we found no evidence that informal Brazilian Portuguese makes a tool-calling agent fail more often, and we can exclude drops larger than 6 points for form-only changes.
-When the informal text hid an error, a mistyped identifier, the agent caught it at lookup time instead of acting on it; this held because a wrong identifier makes the lookup fail visibly, and errors that silently match another record remain untested.
+Holding content fixed and changing only how a customer writes, we found no evidence that informal Brazilian Portuguese makes three low-cost tool-calling agents fail more often on average.
+The picture is not uniform: for Qwen 3.7 Flash we cannot exclude a surface-form drop of up to 11 points, and it solved fewer tasks consistently across trials; for GPT-5 nano, the weakest agent, the estimates for amounts and dates point downwards.
+When the informal text hid an error, a mistyped identifier, no agent changed a wrong record; this held because a wrong identifier fails visibly, and errors that silently match another record remain untested.
+Since even maximum-intensity surface perturbation did not move the first agent, the next step is a control that destroys content, to show what size of effect the setup can detect.
 The perturbation layer makes the same test cheap to repeat for other agents, domains and languages.
 
 \section*{Limitations}
@@ -338,13 +346,13 @@ O4 alters each word of four or more letters with probability 0.05, keeping the f
 O5 and O6 rewrite every eligible first mention; O7 alters at most one identifier per conversation.
 
 \paragraph{Random examples.}
-Table~\ref{tab:examples} shows two edits per operator drawn uniformly at random (seed 2026) from all edits in the surface and inference conditions of the main run; long texts are cut at 60 characters.
+Table~\ref{tab:examples} shows two edits per operator drawn uniformly at random (seed 2026) from all edits in the surface and inference conditions of the first run (GLM 5.3 Flash); long texts are cut at 60 characters.
 
 \begin{table*}[t]
 \centering
 \small
 \input{appendix_examples}
-\caption{Randomly sampled operator edits from the main run (not selected by hand). O3 inserts a marker, so its ``before'' is empty.}
+\caption{Randomly sampled operator edits from the first run (not selected by hand). O3 inserts a marker, so its ``before'' is empty.}
 \label{tab:examples}
 \end{table*}
 
