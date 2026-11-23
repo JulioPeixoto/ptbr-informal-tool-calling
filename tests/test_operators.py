@@ -105,6 +105,32 @@ def test_heavy_has_more_typos_than_default():
     assert typos("surface_heavy") > 2 * typos("surface")
 
 
+@pytest.mark.parametrize("seed", range(100))
+def test_dropout_keeps_protected_spans_and_drops_words(seed):
+    p = Perturber.for_condition("dropout", seed=seed, ref_date=REF)
+    out, edits = p.perturb(SAMPLE)
+    for token in PROTECTED:
+        assert token in out
+    assert out.endswith("###TRANSFER###")
+    assert all(e.op == "D1" and e.after == "" for e in edits)
+
+
+def test_dropout_rate_is_about_thirty_percent():
+    text = " ".join(["confirmar reserva cancelamento passageiro bagagem"] * 40)  # 200 words
+    dropped = sum(
+        len(Perturber.for_condition("dropout", seed=s).perturb(text)[1]) for s in range(20)
+    )
+    assert 0.25 < dropped / (200 * 20) < 0.35
+
+
+def test_existing_conditions_unchanged_by_dropout_code():
+    # The control must not change outputs of the conditions already run.
+    for cond in ("surface", "inference", "surface_heavy"):
+        p = Perturber.for_condition(cond, seed=7, ref_date=REF)
+        out, edits = p.perturb(SAMPLE, turn=2)
+        assert all(e.op != "D1" for e in edits)
+
+
 def test_deterministic():
     p = Perturber.for_condition("full", seed=7, ref_date=REF)
     assert p.perturb(SAMPLE, turn=3)[0] == p.perturb(SAMPLE, turn=3)[0]

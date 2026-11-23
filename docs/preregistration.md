@@ -51,3 +51,10 @@ Motivation: review rounds 1–2 asked for more agents (STIL papers use 2–4 mod
 ### Analysis
 - Same paired bootstrap per agent. Holm correction across all primary comparisons of the paper: 2 per agent × 3 agents + H4 = 7.
 - If the budget stops a run early, completed trials are analysed (trial-major order keeps them balanced).
+
+## Run 2 addendum — fixed 22/11/2026, before any dropout data
+- **Sanity control `dropout` (operator D1):** deletes each unprotected word with probability 0.3 (identifiers, numbers and control tokens survive). Unlike O1–O7 it does not preserve meaning; its only purpose is to show that the pipeline can register a drop. Run for `z-ai/glm-5.3-flash`, k = 3, against that agent's existing standard chunks, **only if** budget remains after the two new agents (the driver stops below US$0.40).
+- **H5 (pipeline sensitivity):** `dropout` reduces GLM 5.3 Flash task success relative to standard. If it does not, the null results above cannot be read as robustness.
+- Holm correction now covers H1–H5 primary comparisons that were actually run.
+- `openai/gpt-6-luna` was considered; its 2-task smoke test was stopped by the author before completion and not inspected; it is not part of the study.
+- Motivation: H4 (`surface_heavy`) showed no drop (0.0 pp), so a condition that should certainly hurt is needed to separate robustness from insensitivity.

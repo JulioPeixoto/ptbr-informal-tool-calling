@@ -33,6 +33,8 @@ from .numbers import k_form, number_to_words, parse_amount
 
 SURFACE = ("O1", "O2", "O3", "O4")
 INFERENCE = ("O5", "O6", "O7")
+# Sanity control, not a register operator: deletes words, so meaning is NOT preserved.
+CONTROL = ("D1",)
 CONDITIONS = {
     "standard": (),
     "surface": SURFACE,
@@ -40,6 +42,8 @@ CONDITIONS = {
     "full": SURFACE + INFERENCE,
     # Positive control: same surface operators at maximum intensity (rates below).
     "surface_heavy": SURFACE,
+    # Destructive sanity control: a condition that should hurt any agent.
+    "dropout": CONTROL,
     **{op: (op,) for op in SURFACE + INFERENCE},
 }
 
@@ -161,7 +165,7 @@ class Perturber:
         max_id_corruptions: int = 1,
     ):
         self.ops = tuple(ops)
-        unknown = set(self.ops) - set(SURFACE + INFERENCE)
+        unknown = set(self.ops) - set(SURFACE + INFERENCE + CONTROL)
         if unknown:
             raise ValueError(f"unknown operators: {sorted(unknown)}")
         self.seed = seed
@@ -219,11 +223,28 @@ class Perturber:
             out = self._o1_orthography(out, rng, edits)
         if "O4" in self.ops:
             out = self._o4_typos(out, rng, edits)
+        if "D1" in self.ops:
+            out = self._d1_dropout(out, rng, edits)
 
         # Restore protected spans (nested placeholders resolve in order).
         out = _PH_RE.sub(lambda m: protected[ord(m.group(1)) - _PH_BASE], out)
         out = re.sub(r"[ \t]{2,}", " ", out).strip()
         return out, edits
+
+    # ------------------------------------------------------------- control
+    DROPOUT_RATE = 0.3
+
+    def _d1_dropout(self, s: str, rng: random.Random, edits: list[Edit]) -> str:
+        """Delete ~30% of unprotected words. Identifiers, numbers and control
+        tokens are masked as placeholders before this runs, so they survive."""
+        def repl(m: re.Match) -> str:
+            word = m.group(0)
+            if rng.random() < self.DROPOUT_RATE:
+                edits.append(Edit("D1", word, ""))
+                return ""
+            return word
+
+        return re.sub(r"(?<![\w" + _PH_OPEN + r"])[^\W\d_]+(?![\w" + _PH_CLOSE + r"])", repl, s)
 
     # ------------------------------------------------------------- surface
     def _o1_orthography(self, s: str, rng: random.Random, edits: list[Edit]) -> str:
