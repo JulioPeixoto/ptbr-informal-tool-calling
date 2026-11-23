@@ -62,7 +62,7 @@ We focus on low-cost models, which are attractive for high-volume customer messa
 In an evaluation of three of them, GLM 5.3 Flash, Qwen 3.7 Flash and GPT-5 nano, on all 50 airline tasks of the Brazilian Portuguese pack, with hypotheses and analyses fixed before each run, we found no detectable change in mean task success under informal register (Figure~\ref{fig:main}).
 For surface operators the paired difference from standard text ranged from $-5.3$ to $0.0$ points; for two agents the 95\% interval stays within $\pm$10 points, while for Qwen 3.7 Flash it reaches $-11.3$, and this agent also solved fewer tasks consistently across trials.
 For inference operators differences ranged from $-0.7$ to $+2.7$ points.
-The clearest behavioural finding concerns identifiers: agents often passed a mistyped identifier to a lookup, which failed visibly and led them to ask, but none changed a wrong record; two never wrote with it, and GPT-5 nano's few attempts were rejected.
+The clearest behavioural finding concerns identifiers: all three agents often passed a mistyped identifier to a tool, yet no record was changed. GLM 5.3 Flash and Qwen 3.7 Flash never wrote with it; GLM 5.3 Flash, the only agent for which we measured it, read the failed lookup and asked the customer in 111 of 114 cases; GPT-5 nano wrote with it six times, mostly without any earlier lookup, and every write was rejected only because the identifier did not exist.
 An intensity stress test, surface perturbation at maximum intensity, did not change the first agent's success either; since typos and abbreviations are benign by construction, this does not show that the setup can detect a real effect.
 These are results for three low-cost agents and one domain, and we report them as bounds rather than as a general claim of robustness.
 
@@ -227,15 +227,15 @@ On the tasks where each operator fired (secondary, low power), GLM 5.3 Flash and
 GPT-5 nano had negative point estimates on both subsets: $-9.5$ points for amounts ($-20.6$ to $+1.6$, 21 tasks) and $-7.9$ for dates ($-20.6$ to $+3.2$, 21 tasks).
 Both intervals include zero, but they leave room for drops of about 20 points on these subsets for the weakest agent.
 
-\paragraph{Mistyped identifiers reach lookups, but no write changed a wrong record (H3 supported for two agents, in part for the third).}
+\paragraph{Mistyped identifiers reach lookups, but no write changed a wrong record (H3 supported for two agents, undecided for the third).}
 O7 fired in 147--150 conversations per agent, on 49--50 tasks.
 GLM 5.3 Flash used the mistyped identifier in at least one tool call in 114 of 147 conversations (78\%), always in a lookup (\texttt{get\_user\_details} 106 times, \texttt{get\_reservation\_details} 8 times), and in a write call in none.
 Every one of these lookups returned an error, and in 111 of the 114 conversations the agent's next message asked the customer to confirm and a later tool call used the correct identifier.
-Qwen 3.7 Flash used the mistyped identifier in 139 of 150 conversations (93\%), also never in a write call.
+Qwen 3.7 Flash used the mistyped identifier in 139 of 150 conversations (93\%), also never in a write call; we did not measure whether it asked the customer. For both agents 0 of 147--150 conversations had a write with the wrong identifier (Wilson 95\% upper bound 2.5\%), so H3 is supported for them.
 For both agents the cost was time rather than correctness: on the same tasks, conversations needed more customer turns than in standard (GLM 5.3 Flash $+1.0$, 95\% CI 0.7 to 1.4; Qwen 3.7 Flash $+0.7$, 0.3 to 1.0), while success did not change detectably ($+2.7$ points, $-2.7$ to $+9.5$; $+1.3$, $-8.7$ to $+12.7$).
 GPT-5 nano used the mistyped identifier in 108 of 147 conversations (73\%) and in a write call in 6 (4.1\%): four reservation cancellations and two bookings.
 Five of these writes were issued without any earlier lookup of that identifier, and one after its lookup had already failed.
-All six were rejected because the identifier did not exist, so no record was changed; the rate is below the 5\% threshold but not zero.
+All six were rejected because the identifier did not exist, so no record was changed. The rate, 6 of 147 (4.1\%, Wilson 95\% CI 1.9 to 8.6\%), has a point estimate below the 5\% threshold but an interval that includes it, so H3 is neither confirmed nor rejected for this agent. That an agent did write with an unverified identifier shows that the absence of such writes for the other two is not guaranteed by the design.
 GPT-5 nano did not need more customer turns on these tasks ($-1.8$, $-6.3$ to $+1.7$), so the second part of H3 is not supported for it.
 
 \paragraph{Maximum surface intensity left GLM 5.3 Flash unchanged (H4 not supported).}
@@ -267,7 +267,7 @@ Two features of the setting make these operators easier than they look.
 The airline policy states the current date, so relative dates can be resolved by arithmetic; in the four pilot conversations that failed only under perturbation (all such cases in that pilot, not a sample), which we read in full, the agent had converted every relative date correctly and failed for other reasons.
 Mistyped identifiers fail loudly: all 114 lookups of GLM 5.3 Flash with a wrong identifier returned an error rather than another customer's record, which prompted the agent to ask, and the six writes of GPT-5 nano with a wrong identifier were rejected for the same reason.
 The weakest agent is also where the point estimates for amounts and dates were negative, so the ease of these operators may depend on the agent.
-Settings where a corrupted value silently matches a different record, or where no current date is given, may behave differently.
+A corrupted identifier can match another record: in 10 of 495 O7 edits the altered identifier was another existing flight number (never a user or reservation identifier). In the 9 of these we could link to a conversation, no agent used the altered number in a tool call other than one handover summary, and all 9 were solved. Settings where corrupted user or reservation identifiers match other customers' records, or where no current date is given, may behave differently.
 
 \section{Related Work}
 
@@ -295,7 +295,7 @@ For Portuguese, Prosa evaluates models on real Brazilian user chats \citep{prosa
 \section{Conclusion}
 Holding content fixed and changing only how a customer writes, we found no evidence that informal Brazilian Portuguese makes three low-cost tool-calling agents fail more often on average.
 The picture is not uniform: for Qwen 3.7 Flash we cannot exclude a surface-form drop of up to 11 points, and it solved fewer tasks consistently across trials; for GPT-5 nano, the weakest agent, the estimates for amounts and dates point downwards.
-When the informal text hid an error, a mistyped identifier, no agent changed a wrong record; this held because a wrong identifier fails visibly, and errors that silently match another record remain untested.
+When the informal text hid an error, a mistyped identifier, no agent changed a wrong record, but for the weakest agent this was because the tool rejected unknown identifiers, not because the agent checked; the few altered identifiers that matched existing flight numbers were not acted on, and silent matches of user or reservation identifiers remain untested.
 Since even maximum-intensity surface perturbation did not move the first agent, the next step is a control that destroys content, to show what size of effect the setup can detect.
 The perturbation layer makes the same test cheap to repeat for other agents, domains and languages.
 
@@ -303,7 +303,7 @@ The perturbation layer makes the same test cheap to repeat for other agents, dom
 \paragraph{Scope.} Three low-cost agents and one domain (airline, 50 tasks, with US-style policies even when localized); no larger model was tested, results may differ for other models and policies, and the amount and date subsets have little power. GPT-5 nano's low baseline (39\%) leaves less room to measure a drop.
 \paragraph{Sensitivity.} Maximum-intensity surface perturbation did not change GLM 5.3 Flash's success, and we did not run a control that destroys content, so we cannot show that the setup would detect a real effect of form.
 \paragraph{Simulation.} Customers are simulated by one LLM, and the operators are rules whose probabilities were not calibrated against real customer text; no human has yet rated the perturbed turns for naturalness or meaning preservation.
-\paragraph{Identifiers.} A wrong identifier makes the lookup fail visibly in $\tau^2$; identifiers that silently match another record are untested.
+\paragraph{Identifiers.} A wrong user or reservation identifier makes the lookup fail visibly in $\tau^2$; altered identifiers matched another existing record only for flight numbers (10 of 495 edits), so silent matches of other customers' records are untested.
 \paragraph{Measurement.} Clarification is measured only for O7, as a question mark in the agent's next message after the failed lookup; absolute scores use a pinned judge and are not comparable to the official leaderboard.
 
 \section*{Ethics Statement}
