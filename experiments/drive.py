@@ -72,6 +72,8 @@ def main() -> None:
     ap.add_argument("--tag", required=True)
     ap.add_argument("--free", choices=["yes", "no"], required=True)
     ap.add_argument("--trials", type=int, default=3)
+    ap.add_argument("--trial-offset", type=int, default=0,
+                    help="first trial index; seeds follow the index, so an offset gives fresh seeds")
     ap.add_argument("--conditions", nargs="+", default=CONDITIONS,
                     help="conditions to run, in this order within each trial")
     ap.add_argument("--concurrency", type=int, default=4)
@@ -84,7 +86,7 @@ def main() -> None:
     logf = runs / "driver.log"
     log(f"start model={a.model} trials={a.trials}", logf)
 
-    for t in range(a.trials):
+    for t in range(a.trial_offset, a.trial_offset + a.trials):
         for cond in a.conditions:
             save = f"main-{a.tag}-{cond}-t{t}"
             if done(save):
