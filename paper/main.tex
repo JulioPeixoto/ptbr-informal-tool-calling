@@ -171,7 +171,7 @@ The first run cost about US\$2.65 in API fees and the second, with two agents an
 \paragraph{Metrics.}
 Task success is the $\tau^2$ reward (0 or 1), averaged over the three trials of each task; \passk{} with $k=3$ counts tasks solved in all three trials.
 For O7 we record whether the mistyped identifier appears in any tool call of the agent and in any write call.
-We also report the number of customer turns and \emph{unexpected writes}, write calls that match no expected action.
+We also report the number of customer turns and \emph{unexpected writes}: write calls that match no expected action, split into \emph{accepted} (the tool executed them) and \emph{rejected} (the tool returned an error).
 
 \paragraph{Statistics.}
 Comparisons are paired by task: each condition is compared with \emph{standard} on the same tasks, with a paired bootstrap over tasks (10{,}000 resamples) for the difference in success and in \passk{}, and Holm correction across the seven primary comparisons (surface and inference for each agent, plus H4).
@@ -251,9 +251,11 @@ Thirteen GPT-5 nano conversations ended at the step limit (8) or after too many 
 \section{Analysis}
 
 \paragraph{Unexpected writes.}
-Write calls that matched no expected action occurred, in standard, surface and inference respectively (150 conversations each), 17, 20 and 13 times for GLM 5.3 Flash, 55, 71 and 55 times for Qwen 3.7 Flash, and 212, 248 and 187 times for GPT-5 nano.
-The count was highest under surface perturbation for all three agents.
-We did not plan a test for this count and report it as exploratory; whether surface form makes agents issue more unneeded writes deserves a dedicated test.
+Unexpected writes are the closest measure we have of acting wrongly, so we tested them after data collection (exploratory).
+Per conversation, accepted unexpected writes in standard, surface and inference were 0.09, 0.13 and 0.08 for GLM 5.3 Flash, 0.32, 0.39 and 0.26 for Qwen 3.7 Flash, and 1.04, 1.21 and 0.91 for GPT-5 nano; rejected ones were rarer (at most 0.44 per conversation).
+The point estimate under surface perturbation was higher than standard for all three agents, but no paired difference was detectable: $+0.03$ accepted writes per conversation for GLM 5.3 Flash (95\% CI $-0.06$ to $+0.15$), $+0.07$ for Qwen 3.7 Flash ($-0.06$ to $+0.21$) and $+0.17$ for GPT-5 nano ($-0.15$ to $+0.53$).
+Pooling the three agents by task, a post-hoc analysis gives $+0.09$ ($-0.02$ to $+0.22$).
+We therefore cannot claim that surface form leads agents to issue more unneeded writes, but the consistent direction makes this the measure most worth testing with more tasks.
 
 \paragraph{Echo.}
 The simulator reads the agent's replies, which may repeat perturbed forms; if the simulator then adopted them, the conditions would differ in content as well as form.
