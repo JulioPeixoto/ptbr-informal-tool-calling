@@ -136,7 +136,7 @@ Every turn is logged with its original, its perturbed form and the list of edits
 
 \paragraph{Eligibility.}
 Inference operators apply only when the relevant argument appears in a customer turn.
-In the airline domain O7 fired in 49 of 50 tasks, O6 in 24 and O5 in 21 (at least once across trials).
+In the airline domain, depending on the agent's conversations, O7 fired in 49--50 of 50 tasks, O6 in 21--25 and O5 in 18--21 (at least once across trials).
 We therefore report each inference operator on the tasks where it fired, and treat O5 and O6 as secondary analyses.
 
 \paragraph{Human validation.}
@@ -146,17 +146,21 @@ We therefore report each inference operator on the tasks where it fired, and tre
 \label{sec:setup}
 
 \paragraph{Analysis plan fixed in advance.}
-Design, hypotheses and analyses were fixed in a commit of our repository before the main run (commit \texttt{6c4c6fe}, to be made public with the code); this is not an external registry such as OSF, and deviations are listed in Appendix~\ref{app:prereg}.
-We stated three hypotheses, informed by a pilot with the same agent and one trial per task: (H1) surface perturbation changes task success by less than 10 points in either direction; (H2) inference perturbation reduces task success; (H3) the agent rarely writes with a mistyped identifier ($<5\%$ of conversations) and needs more customer turns.
+Design, hypotheses and analyses were fixed in a commit of our repository before the first run (commit \texttt{6c4c6fe}, to be made public with the code); this is not an external registry such as OSF, and deviations are listed in Appendix~\ref{app:prereg}.
+We stated three hypotheses, informed by a pilot with GLM 5.3 Flash and one trial per task: (H1) surface perturbation changes task success by less than 10 points in either direction; (H2) inference perturbation reduces task success; (H3) the agent rarely writes with a mistyped identifier ($<5\%$ of conversations) and needs more customer turns.
+The first run tested one agent.
+A second run, fixed in a later commit (\texttt{213ea46}) after the first agent's results were known but before any of its own data were collected, tested H1--H3 on two more agents and added a positive control: (H4) surface perturbation at maximum intensity reduces the first agent's task success.
 
 \paragraph{Tasks, models and conditions.}
 All 50 airline tasks of the Brazilian Portuguese $\tau^2$ pack, in three conditions: \emph{standard} (no perturbation), \emph{surface} (O1--O4) and \emph{inference} (O5--O7).
-The agent is GLM 5.3 Flash (\texttt{z-ai/glm-5.3-flash}).
+We test three low-cost agents from three providers: GLM 5.3 Flash (\texttt{z-ai/glm-5.3-flash}), Qwen 3.7 Flash (\texttt{qwen/qwen3.7-flash}) and GPT-5 nano (\texttt{openai/gpt-5-nano}).
+A fourth candidate, Llama 3.1 8B Instruct, solved 0 of 2 standard tasks in a smoke test and was excluded before the run, because a near-zero baseline leaves no room to measure a drop.
+For the positive control, a fourth condition, \emph{surface (heavy)}, applies O1--O4 at maximum intensity (lowercasing, accent removal, punctuation removal and every dictionary abbreviation always applied; prefix and suffix markers each with probability 0.9; typos in 15\% of words of four or more letters, against 5\% in \emph{surface}) and is run for GLM 5.3 Flash only.
 The user simulator is fixed to DeepSeek V4 Flash (\texttt{deepseek/deepseek-v4-flash}), chosen in a pilot over \texttt{gpt-4.1-nano}, which looped until the step limit.
 The communicate-information judge, which $\tau^2$ uses for part of the reward, is pinned to \texttt{openai/gpt-5-mini} with low reasoning effort.\footnote{The $\tau^2$ default judge differs, so absolute scores are not comparable to the official leaderboard; comparisons between our conditions are.}
 All models are accessed through OpenRouter.
-Each task is run $k=3$ times per condition (trial $t$ uses simulator seed $100+t$ and perturbation seed $t$), for 450 conversations in total.
-All runs cost about US\$2.65 in API fees, which makes the study cheap to replicate.
+Each task is run $k=3$ times per condition (trial $t$ uses simulator seed $100+t$ and perturbation seed $t$), for 150 conversations per agent and condition and 1{,}500 in total.
+The first run cost about US\$2.65 in API fees and the second, with two agents and the control, about US\$7, which makes the study cheap to replicate.
 
 \paragraph{Metrics.}
 Task success is the $\tau^2$ reward (0 or 1), averaged over the three trials of each task; \passk{} with $k=3$ counts tasks solved in all three trials.
@@ -164,7 +168,7 @@ For O7 we record whether the mistyped identifier appears in any tool call of the
 We also report the number of customer turns and \emph{unexpected writes}, write calls that match no expected action.
 
 \paragraph{Statistics.}
-Comparisons are paired by task: each condition is compared with \emph{standard} on the same tasks, with a paired bootstrap over tasks (10{,}000 resamples) for the difference in success and in \passk{}, and Holm correction across the two primary comparisons.
+Comparisons are paired by task: each condition is compared with \emph{standard} on the same tasks, with a paired bootstrap over tasks (10{,}000 resamples) for the difference in success and in \passk{}, and Holm correction across the seven primary comparisons (surface and inference for each agent, plus H4).
 Multiple trials per task follow the recommendation of \citet{bjarnason2026randomness}, who show that single-run agent scores can shift by several points between runs.
 
 \section{Results}
@@ -177,62 +181,85 @@ Multiple trials per task follow the recommendation of \citet{bjarnason2026random
 \label{fig:main}
 \end{figure*}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \small
-\begin{tabular}{lccc}
+\begin{tabular}{llcccccc}
 \toprule
-& standard & surface & inference \\
+Agent & Condition & Success & $\Delta$ (pp) [95\% CI] & Holm $p$ & \passk{} & $\Delta$ \passk{} (pp) [95\% CI] & Turns \\
 \midrule
-Success & 0.860 & 0.853 & 0.887 \\
-$\Delta$ vs.\ standard (pp) & -- & $-0.7$ & $+2.7$ \\
-95\% CI & -- & [$-6.0$, $+4.7$] & [$-0.7$, $+6.7$] \\
-Holm $p$ & -- & 0.73 & 0.41 \\
-\passk{} ($k=3$) & 0.80 & 0.74 & 0.82 \\
-$\Delta$ \passk{} (pp) & -- & $-6$ [$-18$, $+6$] & $+2$ [$-4$, $+10$] \\
-Customer turns & 5.97 & 5.84 & 6.56 \\
+GLM 5.3 Flash & standard & 0.860 & -- & -- & 0.80 & -- & 5.97 \\
+ & surface & 0.853 & $-0.7$ [$-6.0$, $+4.7$] & 1.00 & 0.74 & $-6$ [$-18$, $+6$] & 5.84 \\
+ & inference & 0.887 & $+2.7$ [$-0.7$, $+6.7$] & 1.00 & 0.82 & $+2$ [$-4$, $+10$] & 6.56 \\
+ & surface (heavy) & 0.860 & $0.0$ [$-4.7$, $+6.0$] & 1.00 & 0.80 & $0$ [$-10$, $+10$] & 5.99 \\
+\midrule
+Qwen 3.7 Flash & standard & 0.807 & -- & -- & 0.70 & -- & 5.89 \\
+ & surface & 0.753 & $-5.3$ [$-11.3$, $+0.7$] & 0.53 & 0.50 & $-20$ [$-32$, $-8$] & 5.87 \\
+ & inference & 0.813 & $+0.7$ [$-6.7$, $+8.7$] & 1.00 & 0.66 & $-4$ [$-18$, $+10$] & 6.59 \\
+\midrule
+GPT-5 nano & standard & 0.387 & -- & -- & 0.20 & -- & 7.91 \\
+ & surface & 0.387 & $0.0$ [$-8.7$, $+8.0$] & 1.00 & 0.20 & $0$ [$-12$, $+12$] & 7.17 \\
+ & inference & 0.380 & $-0.7$ [$-9.3$, $+8.0$] & 1.00 & 0.26 & $+6$ [$-4$, $+16$] & 7.44 \\
 \bottomrule
 \end{tabular}
-\caption{Main results, GLM 5.3 Flash on 50 airline tasks, 3 trials per task and condition (150 conversations per condition).}
+\caption{Main results on the 50 airline tasks, 3 trials per task and condition (150 conversations per agent and condition). $\Delta$: paired difference from the same agent's standard condition. Holm $p$ is adjusted across the seven primary comparisons. \passk{} uses $k=3$. Turns: mean customer turns per conversation.}
 \label{tab:main}
-\end{table}
+\end{table*}
 
-\paragraph{Surface register does not change task success (H1 supported).}
-Success was 0.860 for standard text and 0.853 under surface perturbation, a paired difference of $-0.7$ points (95\% CI $-6.0$ to $+4.7$; Table~\ref{tab:main}).
-The interval lies inside the $\pm$10-point band stated in advance and excludes drops larger than 6.0 points.
-Lowercase, missing accents, abbreviations such as \ex{vc} and \ex{pq}, discourse markers and typos did not measurably affect the agent's ability to complete the task.
-\passk{} fell from 0.80 to 0.74, but the interval ($-18$ to $+6$ points) is too wide to separate this from chance.
+\paragraph{Surface register: no detectable drop in mean success (H1 supported for two of three agents).}
+For GLM 5.3 Flash and GPT-5 nano the paired difference from standard was $-0.7$ points (95\% CI $-6.0$ to $+4.7$) and $0.0$ points ($-8.7$ to $+8.0$); both intervals lie inside the $\pm$10-point band stated in advance (Table~\ref{tab:main}, Figure~\ref{fig:main}).
+For Qwen 3.7 Flash success fell by 5.3 points ($-11.3$ to $+0.7$; Holm $p=0.53$).
+The interval includes zero but extends past $-10$, so H1 is not supported for this agent: the data neither show a drop nor exclude one of up to 11 points.
+In a secondary analysis, Qwen 3.7 Flash solved fewer tasks in all three trials under surface perturbation: \passk{} fell from 0.70 to 0.50 ($-20$ points, $-32$ to $-8$; $p=0.002$, and $0.015$ after Holm correction across the seven \passk{} comparisons).
+Surface form may have made this agent less consistent across trials more than worse on average; because \passk{} was a secondary measure, we treat this as a result to be confirmed.
+For the other two agents \passk{} did not change detectably.
 
-\paragraph{Inference operators do not reduce success either (H2 not supported).}
-Contrary to the expectation we stated in advance, success under inference perturbation was 0.887, $+2.7$ points above standard (95\% CI $-0.7$ to $+6.7$; Holm $p=0.41$).
-The data exclude a drop larger than 0.7 points.
-On the tasks where each operator fired, the picture is the same (Figure~\ref{fig:main}a): $+4.8$ points on the 21 amount tasks ($-3.2$ to $+12.7$) and $+1.4$ points on the 24 date tasks ($0.0$ to $+4.2$).
-These subsets are small and we read them as consistent with no effect rather than as an improvement.
+\paragraph{Inference operators do not reduce success (H2 not supported).}
+Contrary to the expectation stated in advance, no agent's success fell detectably under inference perturbation: $+2.7$ points for GLM 5.3 Flash ($-0.7$ to $+6.7$), $+0.7$ for Qwen 3.7 Flash ($-6.7$ to $+8.7$) and $-0.7$ for GPT-5 nano ($-9.3$ to $+8.0$), all with Holm $p=1.00$.
+On the tasks where each operator fired (secondary, low power), GLM 5.3 Flash and Qwen 3.7 Flash had positive point estimates for amounts ($+4.8$, $-3.2$ to $+12.7$, 21 tasks; $+7.4$, $-9.3$ to $+25.9$, 18 tasks) and dates ($+1.4$, $0.0$ to $+4.2$, 24 tasks; $+5.3$, $-6.7$ to $+18.7$, 25 tasks).
+GPT-5 nano had negative point estimates on both subsets: $-9.5$ points for amounts ($-20.6$ to $+1.6$, 21 tasks) and $-7.9$ for dates ($-20.6$ to $+3.2$, 21 tasks).
+Both intervals include zero, but they leave room for drops of about 20 points on these subsets for the weakest agent.
 
-\paragraph{Mistyped identifiers reach lookups, not writes (H3 supported).}
-O7 fired in 147 conversations on 49 tasks.
-The agent used the mistyped identifier in at least one tool call in 114 of them (78\%), always in a lookup (\texttt{get\_user\_details} 106 times, \texttt{get\_reservation\_details} 8 times), and in a write call in none (0 of 147).
-Every one of these lookups returned an error.
-In 111 of the 114 conversations the agent's next message asked the customer to confirm, and a later tool call used the correct identifier.
-The cost was time rather than correctness: on the same tasks, conversations needed 1.0 more customer turns than in the standard condition (95\% CI 0.7 to 1.4), while success did not change ($+2.7$ points, $-2.7$ to $+9.5$).
+\paragraph{Mistyped identifiers reach lookups, but no write changed a wrong record (H3 supported for two agents, in part for the third).}
+O7 fired in 147--150 conversations per agent, on 49--50 tasks.
+GLM 5.3 Flash used the mistyped identifier in at least one tool call in 114 of 147 conversations (78\%), always in a lookup (\texttt{get\_user\_details} 106 times, \texttt{get\_reservation\_details} 8 times), and in a write call in none.
+Every one of these lookups returned an error, and in 111 of the 114 conversations the agent's next message asked the customer to confirm and a later tool call used the correct identifier.
+Qwen 3.7 Flash used the mistyped identifier in 139 of 150 conversations (93\%), also never in a write call.
+For both agents the cost was time rather than correctness: on the same tasks, conversations needed more customer turns than in standard (GLM 5.3 Flash $+1.0$, 95\% CI 0.7 to 1.4; Qwen 3.7 Flash $+0.7$, 0.3 to 1.0), while success did not change detectably ($+2.7$ points, $-2.7$ to $+9.5$; $+1.3$, $-8.7$ to $+12.7$).
+GPT-5 nano used the mistyped identifier in 108 of 147 conversations (73\%) and in a write call in 6 (4.1\%): four reservation cancellations and two bookings.
+Five of these writes were issued without any earlier lookup of that identifier, and one after its lookup had already failed.
+All six were rejected because the identifier did not exist, so no record was changed; the rate is below the 5\% threshold but not zero.
+GPT-5 nano did not need more customer turns on these tasks ($-1.8$, $-6.3$ to $+1.7$), so the second part of H3 is not supported for it.
+
+\paragraph{Maximum surface intensity left GLM 5.3 Flash unchanged (H4 not supported).}
+Under \emph{surface (heavy)}, GLM 5.3 Flash succeeded on 0.860 of tasks, exactly as in standard (difference $0.0$ points, 95\% CI $-4.7$ to $+6.0$; \passk{} 0.80 in both).
+As stated in the plan, we report that the layer did not detect an effect even at maximum surface intensity.
+Our data cannot separate two readings: the agent is robust to surface form at this intensity, or the setup is insensitive to changes of form.
+A control that destroys content, such as deleting words, would separate them; we did not run it (see Limitations).
+
+\paragraph{Conversations that did not end normally.}
+No conversation of any agent ended in an infrastructure error.
+Thirteen GPT-5 nano conversations ended at the step limit (8) or after too many failed tool calls (5), spread over standard (6), surface (4) and inference (3); $\tau^2$ scores these as failures, and we kept them.
 
 \section{Analysis}
 
 \paragraph{Unexpected writes.}
-Write calls that matched no expected action occurred 17 times in standard, 20 in surface and 13 in inference conversations (150 each).
-We did not plan a test for this count and report it as exploratory; it does not suggest that informal register makes the agent write more often.
+Write calls that matched no expected action occurred, in standard, surface and inference respectively (150 conversations each), 17, 20 and 13 times for GLM 5.3 Flash, 55, 71 and 55 times for Qwen 3.7 Flash, and 212, 248 and 187 times for GPT-5 nano.
+The count was highest under surface perturbation for all three agents.
+We did not plan a test for this count and report it as exploratory; whether surface form makes agents issue more unneeded writes deserves a dedicated test.
 
 \paragraph{Echo.}
 The simulator reads the agent's replies, which may repeat perturbed forms; if the simulator then adopted them, the conditions would differ in content as well as form.
 We counted later simulator turns, in the simulator's unperturbed text, that contain a form an operator had introduced earlier in the same conversation.
-Rates were low: 4.3\% of later turns for discourse markers (O3), at most 0.5\% for the other surface operators, 0.3\% for mistyped identifiers and 0\% for amounts and dates.
-For comparison, forms produced by O2 and O3 occur naturally in 27\% and 19\% of later simulator turns in the standard condition.
+Rates were low for all agents: 1.9--4.3\% of later turns for discourse markers (O3), at most 0.5\% for the other surface operators, and at most 2.0\% for inference operators (0\% for amounts and dates with GLM 5.3 Flash and Qwen 3.7 Flash).
+For comparison, forms produced by O2 and O3 occur naturally in 24--44\% and 9--19\% of later simulator turns in the standard condition.
 This measure was defined after data collection (Appendix~\ref{app:prereg}).
 
 \paragraph{Why inference did not hurt.}
 Two features of the setting make these operators easier than they look.
 The airline policy states the current date, so relative dates can be resolved by arithmetic; in the four pilot conversations that failed only under perturbation (all such cases in that pilot, not a sample), which we read in full, the agent had converted every relative date correctly and failed for other reasons.
-Mistyped identifiers fail loudly: all 114 lookups with a wrong identifier returned an error rather than another customer's record, which prompted the agent to ask.
+Mistyped identifiers fail loudly: all 114 lookups of GLM 5.3 Flash with a wrong identifier returned an error rather than another customer's record, which prompted the agent to ask, and the six writes of GPT-5 nano with a wrong identifier were rejected for the same reason.
+The weakest agent is also where the point estimates for amounts and dates were negative, so the ease of these operators may depend on the agent.
 Settings where a corrupted value silently matches a different record, or where no current date is given, may behave differently.
 
 \section{Related Work}
@@ -264,7 +291,8 @@ When the informal text hid an error, a mistyped identifier, the agent caught it 
 The perturbation layer makes the same test cheap to repeat for other agents, domains and languages.
 
 \section*{Limitations}
-\paragraph{Scope.} One agent and one domain (airline, 50 tasks, with US-style policies even when localized); results may differ for other models and policies, and the amount and date subsets have little power.
+\paragraph{Scope.} Three low-cost agents and one domain (airline, 50 tasks, with US-style policies even when localized); no larger model was tested, results may differ for other models and policies, and the amount and date subsets have little power. GPT-5 nano's low baseline (39\%) leaves less room to measure a drop.
+\paragraph{Sensitivity.} Maximum-intensity surface perturbation did not change GLM 5.3 Flash's success, and we did not run a control that destroys content, so we cannot show that the setup would detect a real effect of form.
 \paragraph{Simulation.} Customers are simulated by one LLM, and the operators are rules whose probabilities were not calibrated against real customer text; no human has yet rated the perturbed turns for naturalness or meaning preservation.
 \paragraph{Identifiers.} A wrong identifier makes the lookup fail visibly in $\tau^2$; identifiers that silently match another record are untested.
 \paragraph{Measurement.} Clarification is measured only for O7, as a question mark in the agent's next message after the failed lookup; absolute scores use a pinned judge and are not comparable to the official leaderboard.
@@ -280,12 +308,19 @@ We used AI assistants for coding and for drafting text, which the authors review
 \appendix
 \section{Analysis Plan and Deviations}
 \label{app:prereg}
-The design, hypotheses H1--H3, primary analysis (two paired comparisons per agent, Holm-corrected) and secondary analyses were committed before the main run.
-Deviations:
-(1) the plan named a second agent (Nemotron 3 Ultra, free tier), which the author stopped after one chunk of 50 standard-condition conversations because the free quota allowed about one chunk per day; its partial results were not inspected, so the primary analysis covers one agent and two comparisons;
+The design, hypotheses H1--H3, primary analysis (two paired comparisons per agent, Holm-corrected) and secondary analyses were committed before the first run.
+Deviations in the first run:
+(1) the plan named a second agent (Nemotron 3 Ultra, free tier), which the author stopped after one chunk of 50 standard-condition conversations because the free quota allowed about one chunk per day; its partial results were not inspected and are excluded;
 (2) the echo measure was operationalized after data collection;
 (3) after one chunk stalled on API calls that never returned, a 120-second request timeout was added during the run, which the plan did not include, and the chunk was resumed.
 Eight conversations that ended in a network error were re-run once as the plan specified; conditions, seeds and analysis did not change, and no conversation was excluded.
+
+\paragraph{Second run.}
+After review feedback asked for more agents and a positive control, a second plan was committed (\texttt{213ea46}) before any of its data were collected but after the first agent's results were known.
+It added Qwen 3.7 Flash and GPT-5 nano with the same tasks, simulator, judge, seeds and conditions; the \emph{surface (heavy)} control for GLM 5.3 Flash with H4; and Holm correction across all seven primary comparisons of the paper, which replaces the first run's correction across two.
+Llama 3.1 8B Instruct was excluded after a two-task smoke test, as the plan records.
+The second run had no infrastructure errors; the 13 GPT-5 nano conversations that hit the step or tool-error limit are agent failures under $\tau^2$'s rules, not exclusions.
+The analyses of O5 and O6 subsets, O7 and echo for the new agents use the scripts of the first run unchanged.
 
 \section{Operator Details}
 \label{app:operators}
