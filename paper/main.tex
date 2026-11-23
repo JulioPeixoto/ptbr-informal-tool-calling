@@ -1,4 +1,4 @@
-% Draft 3 -- three low-cost agents and the positive control written up. Remaining \todo{} items are
+% Draft 4 -- three low-cost agents, intensity stress test and round-3 corrections. Remaining \todo{} items are
 % NOT done (human validation, operator calibration). Do not cite this draft.
 \documentclass[11pt]{article}
 \usepackage[review]{acl}   % switch to [final] for arXiv / camera-ready
@@ -63,14 +63,14 @@ In an evaluation of three of them, GLM 5.3 Flash, Qwen 3.7 Flash and GPT-5 nano,
 For surface operators the paired difference from standard text ranged from $-5.3$ to $0.0$ points; for two agents the 95\% interval stays within $\pm$10 points, while for Qwen 3.7 Flash it reaches $-11.3$, and this agent also solved fewer tasks consistently across trials.
 For inference operators differences ranged from $-0.7$ to $+2.7$ points.
 The clearest behavioural finding concerns identifiers: agents often passed a mistyped identifier to a lookup, which failed visibly and led them to ask, but none changed a wrong record; two never wrote with it, and GPT-5 nano's few attempts were rejected.
-A positive control, surface perturbation at maximum intensity, did not change the first agent's success either.
+An intensity stress test, surface perturbation at maximum intensity, did not change the first agent's success either; since typos and abbreviations are benign by construction, this does not show that the setup can detect a real effect.
 These are results for three low-cost agents and one domain, and we report them as bounds rather than as a general claim of robustness.
 
 Our contributions are:
 \begin{itemize}
   \item A taxonomy of seven informal Brazilian Portuguese operators split into surface and inference classes, with deterministic, seeded implementations that never alter identifiers, amounts or dates unless that is the operator's purpose (\S\ref{sec:operators}).
   \item A user-simulator wrapper for $\tau^2$-bench that shows the agent a perturbed turn while the simulator keeps the original, so effects are attributable to form; and two design rules found in pilots that prevent the setup from penalizing correct behaviour (\S\ref{sec:operators}, \S\ref{sec:method}).
-  \item An evaluation of three low-cost agents with hypotheses fixed in advance, paired bootstrap intervals and a positive control, which separates task success from wrong-record actions and bounds the effect of informal register (\S\ref{sec:results}).
+  \item An evaluation of three low-cost agents with hypotheses fixed in advance, paired bootstrap intervals and an intensity stress test, which separates task success from wrong-record actions and bounds the effect of informal register (\S\ref{sec:results}).
 \end{itemize}
 
 \section{Background}
@@ -155,13 +155,13 @@ We therefore report each inference operator on the tasks where it fired, and tre
 Design, hypotheses and analyses were fixed in a commit of our repository before the first run (commit \texttt{6c4c6fe}, to be made public with the code); this is not an external registry such as OSF, and deviations are listed in Appendix~\ref{app:prereg}.
 We stated three hypotheses, informed by a pilot with GLM 5.3 Flash and one trial per task: (H1) surface perturbation changes task success by less than 10 points in either direction; (H2) inference perturbation reduces task success; (H3) the agent rarely writes with a mistyped identifier ($<5\%$ of conversations) and needs more customer turns.
 The first run tested one agent.
-A second run, fixed in a later commit (\texttt{213ea46}) after the first agent's results were known but before any of its own data were collected, tested H1--H3 on two more agents and added a positive control: (H4) surface perturbation at maximum intensity reduces the first agent's task success.
+A second run, fixed in a later commit (\texttt{213ea46}) after the first agent's results were known but before any of its own data were collected, tested H1--H3 on two more agents and added an intensity stress test: (H4) surface perturbation at maximum intensity reduces the first agent's task success. We first called this a positive control; because its operators are meaning-preserving by design, it is better described as a stress test, and a true positive control would destroy content.
 
 \paragraph{Tasks, models and conditions.}
 All 50 airline tasks of the Brazilian Portuguese $\tau^2$ pack, in three conditions: \emph{standard} (no perturbation), \emph{surface} (O1--O4) and \emph{inference} (O5--O7).
 We test three low-cost agents from three providers: GLM 5.3 Flash (\texttt{z-ai/glm-5.3-flash}), Qwen 3.7 Flash (\texttt{qwen/qwen3.7-flash}) and GPT-5 nano (\texttt{openai/gpt-5-nano}).
 A fourth candidate, Llama 3.1 8B Instruct, solved 0 of 2 standard tasks in a smoke test and was excluded before the run, because a near-zero baseline leaves no room to measure a drop.
-For the positive control, a fourth condition, \emph{surface (heavy)}, applies O1--O4 at maximum intensity (lowercasing, accent removal, punctuation removal and every dictionary abbreviation always applied; prefix and suffix markers each with probability 0.9; typos in 15\% of words of four or more letters, against 5\% in \emph{surface}) and is run for GLM 5.3 Flash only.
+For the intensity stress test, a fourth condition, \emph{surface (heavy)}, applies O1--O4 at maximum intensity (lowercasing, accent removal, punctuation removal and every dictionary abbreviation always applied; prefix and suffix markers each with probability 0.9; typos in 15\% of words of four or more letters, against 5\% in \emph{surface}) and is run for GLM 5.3 Flash only.
 The user simulator is fixed to DeepSeek V4 Flash (\texttt{deepseek/deepseek-v4-flash}), chosen in a pilot over \texttt{gpt-4.1-nano}, which looped until the step limit.
 The communicate-information judge, which $\tau^2$ uses for part of the reward, is pinned to \texttt{openai/gpt-5-mini} with low reasoning effort.\footnote{The $\tau^2$ default judge differs, so absolute scores are not comparable to the official leaderboard; comparisons between our conditions are.}
 All models are accessed through OpenRouter.
@@ -183,7 +183,7 @@ Multiple trials per task follow the recommendation of \citet{bjarnason2026random
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_bars.pdf}
-\caption{Task success per agent and condition on the 50 airline tasks (per-task mean over 3 trials, then mean over tasks). Error bars are 95\% paired bootstrap intervals of each condition's difference from standard, drawn around that condition's bar. \emph{Surface (heavy)} is the positive control, run for GLM 5.3 Flash only.}
+\caption{Task success per agent and condition on the 50 airline tasks (per-task mean over 3 trials, then mean over tasks). Error bars are 95\% paired bootstrap intervals of each condition's difference from standard, drawn around that condition's bar. \emph{Surface (heavy)} is the intensity stress test, run for GLM 5.3 Flash only.}
 \label{fig:main}
 \end{figure*}
 
@@ -325,7 +325,7 @@ Deviations in the first run:
 Eight conversations that ended in a network error were re-run once as the plan specified; conditions, seeds and analysis did not change, and no conversation was excluded.
 
 \paragraph{Second run.}
-After review feedback asked for more agents and a positive control, a second plan was committed (\texttt{213ea46}) before any of its data were collected but after the first agent's results were known.
+To strengthen the study with more agents and an intensity stress test, a second plan was committed (\texttt{213ea46}) before any of its data were collected but after the first agent's results were known.
 It added Qwen 3.7 Flash and GPT-5 nano with the same tasks, simulator, judge, seeds and conditions; the \emph{surface (heavy)} control for GLM 5.3 Flash with H4; and Holm correction across all seven primary comparisons of the paper, which replaces the first run's correction across two.
 Llama 3.1 8B Instruct was excluded after a two-task smoke test, as the plan records.
 The second run had no infrastructure errors; the 13 GPT-5 nano conversations that hit the step or tool-error limit are agent failures under $\tau^2$'s rules, not exclusions.
