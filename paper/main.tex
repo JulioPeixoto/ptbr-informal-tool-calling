@@ -58,7 +58,7 @@ Operators fall into two classes (\S\ref{sec:operators}).
 Surface operators change spelling and register but not meaning.
 Inference operators keep the meaning recoverable but move it into a form the agent must resolve (\ex{500 conto}, \ex{depois de amanhã}) or that is wrong once and corrected later (a user or reservation identifier with one character changed, which a careful agent should notice before acting).
 
-We focus on low-cost models, which are attractive for high-volume customer messaging because each conversation needs many model calls.
+We focus on low-cost models: an agent conversation needs many model calls, and at list prices one of our conversations cost between about US\$0.005 and US\$0.02 (\S\ref{sec:setup}).
 In an evaluation of three of them, GLM 5.3 Flash, Qwen 3.7 Flash and GPT-5 nano, on all 50 airline tasks of the Brazilian Portuguese pack, with hypotheses and analyses fixed before each run, we found no detectable change in mean task success under informal register (Figure~\ref{fig:main}).
 For surface operators the paired difference from standard text ranged from $-5.3$ to $0.0$ points; for two agents the 95\% interval stays within $\pm$10 points, while for Qwen 3.7 Flash it reaches $-11.3$, and this agent also solved fewer tasks consistently across trials.
 For inference operators differences ranged from $-0.7$ to $+2.7$ points.
@@ -166,7 +166,7 @@ The user simulator is fixed to DeepSeek V4 Flash (\texttt{deepseek/deepseek-v4-f
 The communicate-information judge, which $\tau^2$ uses for part of the reward, is pinned to \texttt{openai/gpt-5-mini} with low reasoning effort.\footnote{The $\tau^2$ default judge differs, so absolute scores are not comparable to the official leaderboard; comparisons between our conditions are.}
 All models are accessed through OpenRouter.
 Each task is run $k=3$ times per condition (trial $t$ uses simulator seed $100+t$ and perturbation seed $t$), for 150 conversations per agent and condition and 1{,}500 in total.
-The first run cost about US\$2.65 in API fees and the second, with two agents and the control, about US\$7, which makes the study cheap to replicate.
+At OpenRouter list prices on 23 November 2026, ignoring caching discounts and excluding the judge, one conversation cost about US\$0.006 with GLM 5.3 Flash, US\$0.005 with Qwen 3.7 Flash and US\$0.019 with GPT-5 nano (agent plus simulator). The first run cost about US\$2.65 in API fees and the second, with two agents and the stress test, about US\$7, which makes the study cheap to replicate.
 
 \paragraph{Metrics.}
 Task success is the $\tau^2$ reward (0 or 1), averaged over the three trials of each task; \passk{} with $k=3$ counts tasks solved in all three trials.
@@ -248,6 +248,7 @@ A control that destroys content, such as deleting words, would separate them; we
 \paragraph{Conversations that did not end normally.}
 No conversation of any agent ended in an infrastructure error.
 Thirteen GPT-5 nano conversations ended at the step limit (8) or after too many failed tool calls (5), spread over standard (6), surface (4) and inference (3); $\tau^2$ scores these as failures, and we kept them.
+Most failures do not involve perturbation at all: in the standard condition, 85 of GPT-5 nano's 92 failed conversations ended with a wrong final database state, 6 at the step or error limit and 1 without communicating required information; for GLM 5.3 Flash and Qwen 3.7 Flash, 19 of 21 and 27 of 29 failures were wrong database states. GPT-5 nano's low baseline therefore reflects the airline task itself rather than register, and we do not pool it with the other two agents.
 
 \section{Analysis}
 
