@@ -58,3 +58,9 @@ Motivation: review rounds 1–2 asked for more agents (STIL papers use 2–4 mod
 - Holm correction now covers H1–H5 primary comparisons that were actually run.
 - `openai/gpt-6-luna` was considered; its 2-task smoke test was stopped by the author before completion and not inspected; it is not part of the study.
 - Motivation: H4 (`surface_heavy`) showed no drop (0.0 pp), so a condition that should certainly hurt is needed to separate robustness from insensitivity.
+
+## Run 3 — fixed 23/11/2026, before any run-3 data (remaining budget ~US$1)
+- **Run-to-run noise:** `qwen/qwen3.7-flash`, condition `standard_rerun` (no perturbation, identical to standard) with fresh seeds (trial index 3: simulator seed 103, perturbation seed 3), k = 1, 50 tasks. Reported as the paired difference from that agent's standard mean over trials 0–2, i.e. how much a fresh standard run moves on its own. With k = 1 it measures noise of mean success only, not of pass^3.
+- **H5 (pipeline sensitivity), reduced:** `dropout` for `z-ai/glm-5.3-flash`, k = 1 (trial 0, same seeds as standard trial 0) instead of k = 3, because of budget.
+- Order: both run in parallel; the driver stops a model before a chunk if the key has less than US$0.40, so either run may not happen. Whatever does not run is reported as not run.
+- Both are secondary to H1–H4 and are not added to the Holm family of primary comparisons.
