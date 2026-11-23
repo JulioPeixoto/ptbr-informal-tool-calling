@@ -215,10 +215,11 @@ GPT-5 nano & standard & 0.387 & -- & -- & 0.20 & -- & 7.91 \\
 
 \paragraph{Surface register: no detectable drop in mean success (H1 supported for two of three agents).}
 For GLM 5.3 Flash and GPT-5 nano the paired difference from standard was $-0.7$ points (95\% CI $-6.0$ to $+4.7$) and $0.0$ points ($-8.7$ to $+8.0$); both intervals lie inside the $\pm$10-point band stated in advance (Table~\ref{tab:main}, Figure~\ref{fig:main}).
-For Qwen 3.7 Flash success fell by 5.3 points ($-11.3$ to $+0.7$; Holm $p=0.53$).
+For Qwen 3.7 Flash success was 5.3 points lower ($-11.3$ to $+0.7$; Holm $p=0.53$); the interval includes zero.
 The interval includes zero but extends past $-10$, so H1 is not supported for this agent: the data neither show a drop nor exclude one of up to 11 points.
-In a secondary analysis, Qwen 3.7 Flash solved fewer tasks in all three trials under surface perturbation: \passk{} fell from 0.70 to 0.50 ($-20$ points, $-32$ to $-8$; $p=0.002$, and $0.015$ after Holm correction across the seven \passk{} comparisons).
-Surface form may have made this agent less consistent across trials more than worse on average; because \passk{} was a secondary measure, we treat this as a result to be confirmed.
+In a secondary analysis, Qwen 3.7 Flash solved fewer tasks in all three trials under surface perturbation: \passk{} fell from 0.70 to 0.50 ($-20$ points, $-32$ to $-8$; $p=0.002$, and $0.015$ after Holm correction across the seven \passk{} comparisons, a family we chose after seeing the data).
+Under surface perturbation, 11 of its tasks went from solved in all three trials to at most two, and 1 went the other way; for GLM 5.3 Flash the counts were 6 and 3, and for GPT-5 nano 5 and 5.
+Because \passk{} was a secondary measure and we have not measured how much \passk{} varies between two runs of the same condition, we treat this as a result to be confirmed.
 For the other two agents \passk{} did not change detectably.
 
 \paragraph{Inference operators do not reduce success (H2 not supported).}
