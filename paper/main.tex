@@ -33,7 +33,7 @@ We test three low-cost agents (GLM 5.3 Flash, Qwen 3.7 Flash and GPT-5 nano) on 
 No agent showed a detectable change in mean task success for either class: differences ranged from $-5.3$ to $0.0$ points for surface and from $-0.7$ to $+2.7$ for inference, and every 95\% interval included zero.
 In a secondary measure, Qwen 3.7 Flash solved fewer tasks in all three trials under surface perturbation (\passk{} $-20$ points, 95\% CI $-32$ to $-8$).
 A mistyped identifier never changed a wrong record: two agents never wrote with it, and GPT-5 nano's six attempts (4\%) were rejected because the identifier did not exist.
-Surface perturbation at maximum intensity left GLM 5.3 Flash's success unchanged ($0.0$ points, $-4.7$ to $+6.0$), so we cannot yet show that the setup detects real effects of form.
+Surface perturbation at maximum intensity left GLM 5.3 Flash's success unchanged ($0.0$ points, $-4.7$ to $+6.0$), while deleting about 30\% of the words lowered it by 16 points ($-26.0$ to $-6.7$, one trial), so the setup does register a drop when content is lost.
 We release the operators, the simulator wrapper and all trajectories so that other agents can be tested the same way.
 \end{abstract}
 
@@ -63,7 +63,7 @@ In an evaluation of three of them, GLM 5.3 Flash, Qwen 3.7 Flash and GPT-5 nano,
 For surface operators the paired difference from standard text ranged from $-5.3$ to $0.0$ points; for two agents the 95\% interval stays within $\pm$10 points, while for Qwen 3.7 Flash it reaches $-11.3$, and this agent also solved fewer tasks consistently across trials.
 For inference operators differences ranged from $-0.7$ to $+2.7$ points.
 The clearest behavioural finding concerns identifiers: all three agents often passed a mistyped identifier to a tool, yet no record was changed. GLM 5.3 Flash and Qwen 3.7 Flash never wrote with it; GLM 5.3 Flash, the only agent for which we measured it, read the failed lookup and asked the customer in 111 of 114 cases; GPT-5 nano wrote with it six times, mostly without any earlier lookup, and every write was rejected only because the identifier did not exist.
-An intensity stress test, surface perturbation at maximum intensity, did not change the first agent's success either; since typos and abbreviations are benign by construction, this does not show that the setup can detect a real effect.
+An intensity stress test, surface perturbation at maximum intensity, did not change the first agent's success either; since typos and abbreviations are benign by construction, this alone does not show that the setup can detect a real effect, but a destructive control that deleted about 30\% of the words lowered its success by 16 points.
 These are results for three low-cost agents and one domain, and we report them as bounds rather than as a general claim of robustness.
 
 Our contributions are:
@@ -161,7 +161,7 @@ A second run, fixed in a later commit (\texttt{213ea46}) after the first agent's
 All 50 airline tasks of the Brazilian Portuguese $\tau^2$ pack, in three conditions: \emph{standard} (no perturbation), \emph{surface} (O1--O4) and \emph{inference} (O5--O7).
 We test three low-cost agents from three providers: GLM 5.3 Flash (\texttt{z-ai/glm-5.3-flash}), Qwen 3.7 Flash (\texttt{qwen/qwen3.7-flash}) and GPT-5 nano (\texttt{openai/gpt-5-nano}).
 We chose agents by availability on OpenRouter, tool-calling support and low price, within our budget. A fourth candidate, Llama 3.1 8B Instruct, solved 0 of 2 standard tasks in a smoke test and was excluded before the run, because a near-zero baseline leaves no room to measure a drop; excluding weak candidates favours agents that can already do the task.
-For the intensity stress test, a fourth condition, \emph{surface (heavy)}, applies O1--O4 at maximum intensity (lowercasing, accent removal, punctuation removal and every dictionary abbreviation always applied; prefix and suffix markers each with probability 0.9; typos in 15\% of words of four or more letters, against 5\% in \emph{surface}) and is run for GLM 5.3 Flash only.
+For the intensity stress test, a fourth condition, \emph{surface (heavy)}, applies O1--O4 at maximum intensity (lowercasing, accent removal, punctuation removal and every dictionary abbreviation always applied; prefix and suffix markers each with probability 0.9; typos in 15\% of words of four or more letters, against 5\% in \emph{surface}) and is run for GLM 5.3 Flash only. A third, smaller run added a destructive control, \emph{dropout}, which deletes each unprotected word with probability 0.3 (identifiers, numbers and control tokens survive) and so does not preserve meaning; it was run for GLM 5.3 Flash with one trial, on the seeds of standard trial 0, to test (H5) that it lowers success.
 The user simulator is fixed to DeepSeek V4 Flash (\texttt{deepseek/deepseek-v4-flash}), chosen in a pilot over \texttt{gpt-4.1-nano}, which looped until the step limit.
 The communicate-information judge, which $\tau^2$ uses for part of the reward, is pinned to \texttt{openai/gpt-5-mini} with low reasoning effort.\footnote{The $\tau^2$ default judge differs, so absolute scores are not comparable to the official leaderboard; comparisons between our conditions are.}
 All models are accessed through OpenRouter.
@@ -243,7 +243,12 @@ GPT-5 nano did not need more customer turns on these tasks ($-1.8$, $-6.3$ to $+
 Under \emph{surface (heavy)}, GLM 5.3 Flash succeeded on 0.860 of tasks, exactly as in standard (difference $0.0$ points, 95\% CI $-4.7$ to $+6.0$; \passk{} 0.80 in both).
 As stated in the plan, we report that the layer did not detect an effect even at maximum surface intensity.
 Our data cannot separate two readings: the agent is robust to surface form at this intensity, or the setup is insensitive to changes of form.
-A control that destroys content, such as deleting words, would separate them; we did not run it (see Limitations).
+A control that destroys content separates them (next paragraph).
+
+\paragraph{Deleting words lowers success (H5 supported, one trial).}
+With about 30\% of the words of each customer turn deleted, GLM 5.3 Flash succeeded on 0.700 of tasks, 16.0 points below its standard mean of 0.860 (95\% CI $-26.0$ to $-6.7$; $p=0.002$; secondary and not Holm-corrected; one trial compared with the mean of three).
+One of these 50 conversations reached the step limit.
+The pipeline therefore registers a drop when content is lost, so for GLM 5.3 Flash the absence of drops under surface and inference operators reflects the agent rather than an insensitive setup.
 
 \paragraph{Conversations that did not end normally.}
 No conversation of any agent ended in an infrastructure error.
@@ -300,12 +305,12 @@ For Portuguese, Prosa evaluates models on real Brazilian user chats \citep{prosa
 Holding content fixed and changing only how a customer writes, we found no evidence that informal Brazilian Portuguese makes three low-cost tool-calling agents fail more often on average.
 The picture is not uniform: for Qwen 3.7 Flash we cannot exclude a surface-form drop of up to 11 points, and it solved fewer tasks consistently across trials; for GPT-5 nano, the weakest agent, the estimates for amounts and dates point downwards.
 When the informal text hid an error, a mistyped identifier, no agent changed a wrong record, but for the weakest agent this was because the tool rejected unknown identifiers, not because the agent checked; the few altered identifiers that matched existing flight numbers were not acted on, and silent matches of user or reservation identifiers remain untested.
-Since even maximum-intensity surface perturbation did not move the first agent, the next step is a control that destroys content, to show what size of effect the setup can detect.
+Maximum-intensity surface perturbation did not move the first agent, but deleting words lowered its success by 16 points, so the setup detects drops of that size; running destructive controls on all agents and with more trials would show the smallest effect it can detect.
 The perturbation layer makes the same test cheap to repeat for other agents, domains and languages.
 
 \section*{Limitations}
 \paragraph{Scope.} Three low-cost agents and one domain (airline, 50 tasks, with US-style policies even when localized); no larger model was tested, results may differ for other models and policies, and the amount and date subsets have little power. GPT-5 nano's low baseline (39\%) leaves less room to measure a drop.
-\paragraph{Sensitivity.} Maximum-intensity surface perturbation did not change GLM 5.3 Flash's success, and we did not run a control that destroys content, so we cannot show that the setup would detect a real effect of form.
+\paragraph{Sensitivity.} The destructive control that shows the setup can register a drop was run for one agent with one trial; the other two agents were not tested with it, and we do not know the smallest effect of form the setup would detect.
 \paragraph{Simulation.} Customers are simulated by one LLM, and the operators are rules whose probabilities were not calibrated against real customer text; no human has yet rated the perturbed turns for naturalness or meaning preservation.
 \paragraph{Identifiers.} A wrong user or reservation identifier makes the lookup fail visibly in $\tau^2$; altered identifiers matched another existing record only for flight numbers (10 of 495 edits), so silent matches of other customers' records are untested.
 \paragraph{Measurement.} Clarification is measured only for O7, as a question mark in the agent's next message after the failed lookup; absolute scores use a pinned judge and are not comparable to the official leaderboard.
@@ -329,7 +334,7 @@ Deviations in the first run:
 Eight conversations that ended in a network error were re-run once as the plan specified; conditions, seeds and analysis did not change, and no conversation was excluded.
 
 \paragraph{Second run.}
-To strengthen the study with more agents and an intensity stress test, a second plan was committed (\texttt{213ea46}) before any of its data were collected but after the first agent's results were known.
+To strengthen the study with more agents and an intensity stress test, a second plan was committed (\texttt{213ea46}) before any of its data were collected but after the first agent's results were known. A third plan (\texttt{06465e0}), committed before its data, added the destructive control (H5) and a rerun of one agent's standard condition to measure run-to-run noise, both with one trial because of budget and both secondary.
 It added Qwen 3.7 Flash and GPT-5 nano with the same tasks, simulator, judge, seeds and conditions; the \emph{surface (heavy)} control for GLM 5.3 Flash with H4; and Holm correction across all seven primary comparisons of the paper, which replaces the first run's correction across two.
 Llama 3.1 8B Instruct was excluded after a two-task smoke test, as the plan records.
 The second run had no infrastructure errors; the 13 GPT-5 nano conversations that hit the step or tool-error limit are agent failures under $\tau^2$'s rules, not exclusions.
