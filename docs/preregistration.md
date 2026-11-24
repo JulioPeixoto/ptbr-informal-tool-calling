@@ -64,3 +64,14 @@ Motivation: review rounds 1–2 asked for more agents (STIL papers use 2–4 mod
 - **H5 (pipeline sensitivity), reduced:** `dropout` for `z-ai/glm-5.3-flash`, k = 1 (trial 0, same seeds as standard trial 0) instead of k = 3, because of budget.
 - Order: both run in parallel; the driver stops a model before a chunk if the key has less than US$0.40, so either run may not happen. Whatever does not run is reported as not run.
 - Both are secondary to H1–H4 and are not added to the Holm family of primary comparisons.
+
+## Run 4 — fourth agent, fixed 23/11/2026 before any run-4 data
+Decided by the author **after the results of the other three agents were known**.
+- **Agent:** `nvidia/nemotron-3-ultra-550b-a55b:free` (OpenRouter free tier; NVIDIA family). Zero price for the agent; simulator and judge are paid as before.
+- **Design:** identical to Run 2: airline pt, 50 tasks; conditions standard, surface, inference; simulator `deepseek/deepseek-v4-flash`; judge `openai/gpt-5-mini` (low reasoning effort); trial t uses simulator seed 100+t and perturbation seed t; trial-major order.
+- **Old chunk excluded:** the 50 standard conversations of this model from Run 1 (stopped, never analysed) stay excluded; all Run-4 conversations are new (tag `nemotron3ultra4`).
+- **Smoke test (not analysed for effects):** 3 standard tasks, 3/3 solved, 9.3 agent requests per conversation on average (6–13); 0 rate-limit errors.
+- **Staging:** k = 1 first (150 conversations). If k = 1 shows no systematic tool failure (no condition with more than 10% of conversations ending at the step or error limit), extend to k = 3 with the same seeds. Free-tier limits (1,000 requests per day for the account, 20 per minute) are respected by waiting for the daily reset; the driver needs about 520 free requests per 50-conversation chunk.
+- **Errors:** infrastructure errors (HTTP 429, timeouts, DNS) are re-run once; step-limit and too-many-errors endings count as failures, as for GPT-5 nano. Every deviation is logged here.
+- **Hypotheses and analysis:** H1–H3 for this agent. Holm correction now covers all primary comparisons of the paper: 7 current + 2 for this agent = 9 (H5 and the noise rerun stay secondary). Secondary analyses as for the other agents: pass^3, O5/O6 subsets, O7, echo, unexpected writes (accepted vs rejected).
+- **Reporting:** the paper names the exact model ID and the run dates, and states that free endpoints can change or disappear.
