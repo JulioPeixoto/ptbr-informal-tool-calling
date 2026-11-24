@@ -6,7 +6,9 @@ param(
     [string]$WaitId = '',
     [string]$Conditions = 'standard surface inference',
     [int]$Trials = 3,
-    [int]$TrialOffset = 0
+    [int]$TrialOffset = 0,
+    [int]$Concurrency = 4,
+    [int]$FreeReserve = 450
 )
 # Runs one main-run driver, then wakes the OpenBot routine with a short payload.
 $ErrorActionPreference = 'Continue'
@@ -20,7 +22,7 @@ New-Item -ItemType Directory -Force $logDir | Out-Null
 Set-Location $tau2
 # Force an array: with one condition PowerShell would otherwise splat the string char by char.
 $condList = @($Conditions -split '\s+' | Where-Object { $_ })
-& "$tau2\.venv\Scripts\python.exe" "$repo\experiments\drive.py" --model $Model --tag $Tag --free $Free --trials $Trials --trial-offset $TrialOffset --conditions @condList *>> (Join-Path $logDir 'driver.stdout.txt')
+& "$tau2\.venv\Scripts\python.exe" "$repo\experiments\drive.py" --model $Model --tag $Tag --free $Free --trials $Trials --trial-offset $TrialOffset --concurrency $Concurrency --free-reserve $FreeReserve --conditions @condList *>> (Join-Path $logDir 'driver.stdout.txt')
 $code = $LASTEXITCODE
 $body = @{ payload = "driver $Tag ($Conditions) finished, exit=$code, log=runs\main\$Tag\driver.log" }
 if ($WaitId) { $body.waitId = $WaitId }
