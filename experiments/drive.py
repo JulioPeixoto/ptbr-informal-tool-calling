@@ -62,8 +62,11 @@ def wait_for_quota(reserve: int, logf: Path) -> None:
         now = dt.datetime.now(dt.timezone.utc)
         reset = (now + dt.timedelta(days=1)).replace(hour=0, minute=10, second=0, microsecond=0)
         secs = (reset - now).total_seconds()
-        log(f"free quota low ({remaining} left); sleeping {secs/3600:.1f} h until {reset.isoformat()}", logf)
-        time.sleep(max(60, secs))
+        log(f"free quota low ({remaining} left); waiting about {secs/3600:.1f} h until {reset.isoformat()}", logf)
+        # Poll by wall clock in short steps: a single long sleep does not count time the PC
+        # spends suspended on Windows, which made the driver miss a quota reset.
+        while dt.datetime.now(dt.timezone.utc) < reset:
+            time.sleep(300)
 
 
 def main() -> None:
