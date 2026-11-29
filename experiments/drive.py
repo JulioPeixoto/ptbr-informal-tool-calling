@@ -53,12 +53,16 @@ def done(save: str) -> bool:
     return len(sims) >= N_TASKS
 
 
-def wait_for_quota(reserve: int, logf: Path) -> None:
+def wait_for_quota(reserve: int, logf: Path, exit_when_low: bool = False) -> bool:
+    """Return True when enough free quota is available; False if the caller should exit."""
     while True:
         q = key_info().get("free_model_daily_requests") or {}
         remaining = q.get("remaining", 0)
         if remaining >= reserve:
-            return
+            return True
+        if exit_when_low:
+            log(f"free quota low ({remaining} left); exiting until the next scheduled launch", logf)
+            return False
         now = dt.datetime.now(dt.timezone.utc)
         reset = (now + dt.timedelta(days=1)).replace(hour=0, minute=10, second=0, microsecond=0)
         secs = (reset - now).total_seconds()
@@ -82,6 +86,8 @@ def main() -> None:
     ap.add_argument("--concurrency", type=int, default=4)
     ap.add_argument("--min-budget", type=float, default=0.40)
     ap.add_argument("--free-reserve", type=int, default=450)  # ~50 conversations x ~9 requests
+    ap.add_argument("--exit-when-quota-low", action="store_true",
+                    help="exit instead of waiting for the daily reset (relaunch on a schedule)")
     a = ap.parse_args()
 
     runs = REPO / "runs" / "main" / a.tag
@@ -99,8 +105,8 @@ def main() -> None:
             if info["limit_remaining"] is not None and info["limit_remaining"] < a.min_budget:
                 log(f"STOP budget {info['limit_remaining']:.2f} < {a.min_budget}", logf)
                 return
-            if a.free == "yes":
-                wait_for_quota(a.free_reserve, logf)
+            if a.free == "yes" and not wait_for_quota(a.free_reserve, logf, a.exit_when_quota_low):
+                return
             out = runs / f"{save}.out.txt"
             cmd = [
                 sys.executable, str(REPO / "experiments" / "run.py"),
