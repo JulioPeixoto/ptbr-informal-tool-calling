@@ -160,3 +160,14 @@ Cortes possíveis: k=3, só airline na ablação, retirar o modelo mais caro →
 - **Simulador interfere:** checar se o simulador muda de comportamento depois de respostas do agente a mensagens perturbadas; medir comprimento e número de turnos.
 - **Ineditismo:** antes de congelar, revisão de literatura dirigida (robustez a ruído em tool calling, τ-i18n, Prosa, ReliabilityBench).
 - **Orçamento:** piloto 2 mede o custo real antes de qualquer rodada grande.
+
+## Decisão de venue (07/12/2026, após revisão rodada 4)
+
+- **ARR / ACL 2027 (prazo 04/01/2027): não submeter.** As regras novas de capacidade do ARR exigem um "qualified service contributor" (autor com publicações qualificadas que atesta o artigo) ou entram em sorteio com risco de desk reject; o Julio não tem esse perfil e não há coautor que o tenha. Reavaliar só se surgir um coautor qualificado.
+- **Alvo principal: STIL 2027** (junto do BRACIS). Chamada ainda não publicada; em 2026 o prazo foi ~15/05, 41,6% de aceite, formato SBC com 10 páginas + referências.
+- **Próximos passos para o STIL:**
+  1. Monitorar a chamada do STIL/BRACIS 2027 e confirmar prazo, limite de páginas, regra de anonimato e de preprint.
+  2. Quando sair, converter `paper/main.tex` (anônimo) para o template SBC.
+  3. Fazer a validação humana (planilha `annotation/anotacao.xlsx`) antes do envio, se possível com um segundo anotador.
+- **arXiv:** pacote gerado por `experiments/make_arxiv.py` ([final], autor, `main.bbl`); bibliografia conferida por `experiments/check_bib.py` (16 citações = 16 entradas). Envio depende do Julio: repositório público (decidir sobre os 5 commits com e-mail pessoal), conta e endosso no arXiv.
+- Corpo medido no PDF compilado: ~7,2 páginas (Introdução a Conclusão), dentro de 8.
