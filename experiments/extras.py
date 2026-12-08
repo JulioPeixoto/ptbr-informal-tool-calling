@@ -28,6 +28,7 @@ AGENTS = {
     "glm53flash": "z-ai/glm-5.3-flash",
     "qwen37flash": "qwen/qwen3.7-flash",
     "gpt5nano": "openai/gpt-5-nano",
+    "nemotron3ultra4": "nvidia/nemotron-3-ultra-550b-a55b:free",
 }
 SIMULATOR = "deepseek/deepseek-v4-flash"
 CONDITIONS = ["standard", "surface", "inference"]
