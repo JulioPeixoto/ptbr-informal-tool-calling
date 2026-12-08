@@ -128,7 +128,7 @@ All operators are deterministic given a seed, the turn index and the text.
 O6 phrases are chosen to be unambiguous given the domain's fixed current date (e.g., \ex{segunda da semana que vem} rather than \ex{segunda que vem}, whose reading varies among speakers).
 Sundays outside the current week are written as \ex{dia N}: because Brazilian calendars usually start the week on Sunday, \ex{domingo da semana que vem} said on a Wednesday can mean either of the next two Sundays, and in a pilot an agent resolved it to the earlier one.
 O5 uses \ex{conto} only when the original currency is the real.
-\todo{Calibrate operator probabilities against frequencies in public informal pt-BR text, or justify the chosen values.}
+We did not calibrate these probabilities against frequencies in real customer text; they were set by hand to produce text that is visibly informal but still readable, and Appendix~\ref{app:operators} lists them so that others can vary them.
 
 \section{Method}
 \label{sec:method}
@@ -146,7 +146,7 @@ In the airline domain, depending on the agent's conversations, O7 fired in 49--5
 We therefore report each inference operator on the tasks where it fired, and treat O5 and O6 as secondary analyses.
 
 \paragraph{Human validation.}
-\todo{Two annotators rate 200 randomly sampled perturbed turns for naturalness (1--5) and meaning preservation (yes/no); report Cohen's $\kappa$. Not yet done.}
+We have not yet validated the perturbed turns with human annotators. A blinded annotation sheet is prepared, in which perturbed turns are mixed with unperturbed ones and rated for naturalness (1--5) and meaning preservation, stratified by operator; its results will be reported in a later version.
 
 \section{Experimental Setup}
 \label{sec:setup}
@@ -324,7 +324,7 @@ The perturbation layer makes the same test cheap to repeat for other agents, dom
 
 \section*{Ethics Statement}
 All conversations are synthetic and contain no customer data.
-Annotators are \todo{who; consent; compensation}.
+No human annotators were involved in this version.
 The $\tau^2$-bench repository is released under the MIT license. We will release our code and operators under the MIT license. The trajectories contain outputs of several models whose providers set their own terms, so we will release them separately with a data card that lists each model and asks users to respect those terms.
 We used AI assistants for coding and for drafting text, which the authors reviewed and rewrote.
 
