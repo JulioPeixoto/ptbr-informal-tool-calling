@@ -223,16 +223,12 @@ For Qwen 3.7 Flash success was 5.3 points lower ($-11.3$ to $+0.7$; Holm $p=0.68
 The interval includes zero but extends past $-10$, so H1 is not supported for this agent: the data neither show a drop nor exclude one of up to 11 points.
 In a secondary analysis, Qwen 3.7 Flash solved fewer tasks in all three trials under surface perturbation: \passk{} fell from 0.70 to 0.50 ($-20$ points, $-32$ to $-8$; $p=0.002$, and $0.019$ after Holm correction across the nine \passk{} comparisons, a family we chose after seeing the data).
 Under surface perturbation, 11 of its tasks went from solved in all three trials to at most two, and 1 went the other way; for GLM 5.3 Flash the counts were 6 and 3, for GPT-5 nano 5 and 5, and for Nemotron 3 Ultra 3 and 5.
-To gauge run-to-run noise, we ran Qwen 3.7 Flash's standard condition once more with fresh seeds: its success was 0.780, 2.7 points below the mean of the original three trials (95\% CI $-12.0$ to $+6.7$).
-The interval allows a fresh run of an unchanged condition to differ from the original mean by up to 12 points, more than any surface or inference difference we report, so differences of a few points, including the $-5.3$-point surface difference of this agent, are within run-to-run variation; this single-trial rerun cannot measure the noise of \passk{}, so we treat the \passk{} result as one to be confirmed.
+A fresh rerun of this agent's standard condition differed by $-2.7$ points ($-12.0$ to $+6.7$), so differences of a few points are within run-to-run variation and we treat the \passk{} result as one to be confirmed (Appendix~\ref{app:extra}).
 For the other three agents \passk{} did not change detectably.
 
 \paragraph{Inference operators do not reduce success (H2 not supported).}
 Contrary to the expectation stated in advance, no agent's success fell detectably under inference perturbation: $+2.7$ points for GLM 5.3 Flash ($-0.7$ to $+6.7$), $+0.7$ for Qwen 3.7 Flash ($-6.7$ to $+8.7$), $-0.7$ for GPT-5 nano ($-9.3$ to $+8.0$) and $-2.7$ for Nemotron 3 Ultra ($-8.7$ to $+2.7$), all with Holm $p=1.00$.
-On the tasks where each operator fired (secondary, low power), GLM 5.3 Flash and Qwen 3.7 Flash had positive point estimates for amounts ($+4.8$, $-3.2$ to $+12.7$, 21 tasks; $+7.4$, $-9.3$ to $+25.9$, 18 tasks) and dates ($+1.4$, $0.0$ to $+4.2$, 24 tasks; $+5.3$, $-6.7$ to $+18.7$, 25 tasks).
-GPT-5 nano had negative point estimates on both subsets: $-9.5$ points for amounts ($-20.6$ to $+1.6$, 21 tasks) and $-7.9$ for dates ($-20.6$ to $+3.2$, 21 tasks).
-Both intervals include zero, but they leave room for drops of about 20 points on these subsets for the weakest agent.
-Nemotron 3 Ultra had the clearest subset result: on the 22 tasks where amounts were rewritten its success was 13.6 points lower ($-22.7$ to $-4.5$), an interval that excludes zero, and on the 26 date tasks 6.4 points lower ($-15.4$ to $+2.6$). These subset analyses are exploratory, uncorrected for multiple comparisons, heterogeneous across agents and based on about 20 tasks, so we read the amount result as a lead to test rather than a finding.
+On the subsets of tasks where amounts or dates were rewritten (exploratory, about 20 tasks each), estimates varied across agents; only Nemotron 3 Ultra's amount subset had an interval excluding zero ($-13.6$ points, $-22.7$ to $-4.5$), which we read as a lead to test rather than a finding (Appendix~\ref{app:extra}).
 
 \paragraph{Mistyped identifiers reach lookups, but no write changed a wrong record (H3 supported for three agents, undecided for the fourth).}
 O7 fired in 147--150 conversations per agent, on 49--50 tasks.
@@ -257,25 +253,12 @@ One of these 50 conversations reached the step limit.
 The pipeline therefore registers a drop when content is lost, and for GLM 5.3 Flash the absence of drops under surface and inference operators is consistent with robustness of the agent rather than an insensitive setup; the comparison is confounded, however, because dropout differs from the register operators in both kind and intensity.
 
 \paragraph{Conversations that did not end normally.}
-No conversation of any agent ended in an infrastructure error.
-Thirteen GPT-5 nano conversations ended at the step limit (8) or after too many failed tool calls (5), spread over standard (6), surface (4) and inference (3); $\tau^2$ scores these as failures, and we kept them.
-Most failures do not involve perturbation at all: in the standard condition, 85 of GPT-5 nano's 92 failed conversations ended with a wrong final database state, 6 at the step or error limit and 1 without communicating required information; for GLM 5.3 Flash and Qwen 3.7 Flash, 19 of 21 and 27 of 29 failures were wrong database states. GPT-5 nano's low baseline therefore reflects the airline task itself rather than register, and we do not pool it with the other two agents.
+No conversation of any agent ended in an infrastructure error after the planned re-runs; 13 GPT-5 nano conversations reached the step or tool-error limit and count as failures. Most failures, for all agents, were wrong final database states in the standard condition as well (Appendix~\ref{app:extra}).
 
 \section{Analysis}
 
-\paragraph{Unexpected writes.}
-Unexpected writes are the closest measure we have of acting wrongly, so we tested them after data collection (exploratory).
-Per conversation, accepted unexpected writes in standard, surface and inference were 0.09, 0.13 and 0.08 for GLM 5.3 Flash, 0.32, 0.39 and 0.26 for Qwen 3.7 Flash, and 1.04, 1.21 and 0.91 for GPT-5 nano; rejected ones were rarer (at most 0.44 per conversation).
-The point estimate under surface perturbation was higher than standard for three agents and equal for Nemotron 3 Ultra, but no paired difference was detectable: $+0.03$ accepted writes per conversation for GLM 5.3 Flash (95\% CI $-0.06$ to $+0.15$), $+0.07$ for Qwen 3.7 Flash ($-0.06$ to $+0.21$), $+0.17$ for GPT-5 nano ($-0.15$ to $+0.53$) and $0.00$ for Nemotron 3 Ultra ($-0.09$ to $+0.09$).
-Pooling the four agents by task, a post-hoc analysis gives $+0.07$ ($-0.02$ to $+0.18$).
-We therefore cannot claim that surface form leads agents to issue more unneeded writes, but the point estimate was higher under surface perturbation for three of the four agents, which makes this the measure most worth testing with more tasks.
-
-\paragraph{Echo.}
-The simulator reads the agent's replies, which may repeat perturbed forms; if the simulator then adopted them, the conditions would differ in content as well as form.
-We counted later simulator turns, in the simulator's unperturbed text, that contain a form an operator had introduced earlier in the same conversation.
-Rates were low for all agents: 1.9--4.3\% of later turns for discourse markers (O3), at most 0.5\% for the other surface operators, and at most 2.0\% for inference operators (0\% for amounts and dates with GLM 5.3 Flash, Qwen 3.7 Flash and Nemotron 3 Ultra).
-For comparison, forms produced by O2 and O3 occur naturally in 24--44\% and 9--19\% of later simulator turns in the standard condition.
-This measure was defined after data collection (Appendix~\ref{app:prereg}).
+\paragraph{Unexpected writes and echo.}
+Write calls that matched no expected action, our closest measure of acting wrongly, were not detectably more frequent under surface perturbation for any agent (pooled post-hoc: $+0.07$ per conversation, $-0.02$ to $+0.18$), although the point estimate was higher for three of the four agents. The simulator rarely adopted perturbed forms from the agent's replies (at most 4.3\% of later turns), so the conditions differ in form rather than content. Both analyses are detailed in Appendix~\ref{app:extra}.
 
 \paragraph{Why inference did not hurt.}
 Two features of the setting make these operators easier than they look.
@@ -285,27 +268,11 @@ GPT-5 nano and Nemotron 3 Ultra had negative point estimates for amounts and dat
 A corrupted identifier can match another record: in 12 of about 650 O7 edits across the four agents the altered identifier was another existing flight number (never a user or reservation identifier). For the first three agents, in the 9 cases we could link to a conversation, no agent used the altered number in a tool call other than one handover summary, and all 9 were solved. Settings where corrupted user or reservation identifiers match other customers' records, or where no current date is given, may behave differently.
 
 \section{Related Work}
-
-\paragraph{Robustness of tool-calling agents.}
-\citet{rabinovich2025robustness} test whether function-calling models produce the same call when the request is paraphrased or tool descriptions change.
-AgentRobustBench \citep{zhou2026agentrobustbench} applies 22 perturbations to single-turn function calling; its observation perturbations, which include typos and query paraphrases, reduce accuracy by less than 5\%, against roughly 40\% for its reward perturbations.
-ToolRobustBench \citep{zheng2026toolrobustbench} perturbs each stage of tool calling and finds tool-output perturbations the most damaging.
-AgentNoiseBench \citep{wang2026agentnoisebench} injects user-side ambiguity, topic shifts, contradictions and redundancy, and tool-side noise, into multi-turn tasks including $\tau^2$-bench, and finds tool-side noise more damaging.
-AgentPerturb \citep{xu2026agentperturb} removes, adds or corrupts information in task files and finds missing user information the most damaging.
-\citet{amorim2026trigger} applies meaning-preserving transformations to single tool-calling prompts for two open models and finds English-to-Portuguese language switching the most disruptive, altering behaviour in up to 41\% of tasks, mostly in the arguments; we instead hold the language fixed and vary register within Portuguese, inside multi-turn conversations.
-Our finding that form-only changes to user text cost little agrees with the small effect of observation perturbations in AgentRobustBench.
-We differ in three ways: we study register in a language other than English, we separate meaning-preserving form changes from changes that require inference, and we perturb inside a live conversation while keeping the simulator's memory clean.
-
-\paragraph{Multilingual conversational agents.}
-$\tau$-bench-LILT \citep{uhlig2026taubenchlilt} localizes $\tau^3$-bench into German, Korean, Turkish and Farsi and reports large drops relative to English; $\tau^2$ language packs include Brazilian Portuguese.
-These localize content into standard written language; we hold the language fixed and vary register.
-
-\paragraph{User simulation.}
-Simulated users can be made non-collaborative \citep{shim2025noncollaborative}. RUT-Bench \citep{yang2026rutbench} evaluates tool calling under ideal and non-ideal simulated users, such as ambiguous, uncooperative or shifting ones, across single- and multi-turn dialogues. $\tau$-Trait \citep{he2025traitbasis} steers the user simulator in activation space towards traits such as impatience, incoherence or skepticism, across $\tau$-bench domains, and finds that agents degrade. Both change what the simulated user does; we instead keep the simulator's behaviour fixed and alter only the written form the agent reads, in Brazilian Portuguese.
-
-\paragraph{Dialect and variety robustness; Portuguese evaluation.}
-Rule-based dialect transformation has been used to stress-test English NLP systems \citep{ziems2023multivalue}.
-For Portuguese, Prosa evaluates models on real Brazilian user chats \citep{prosa2026} and P3B3 measures European versus Brazilian variety bias \citep{p3b3_2026}.
+Robustness studies of tool-calling agents perturb single-turn requests with paraphrases and typos \citep{rabinovich2025robustness,zhou2026agentrobustbench,zheng2026toolrobustbench} or inject user- and tool-side noise into multi-turn tasks \citep{wang2026agentnoisebench,xu2026agentperturb}; form-only changes to user text generally cost little there, in line with our results.
+Closest to our setting, \citet{amorim2026trigger} finds English-to-Portuguese language switching the most disruptive change for single tool-calling prompts; we hold the language fixed and vary register inside multi-turn conversations.
+Multilingual extensions of $\tau$-bench localize content into standard written language \citep{uhlig2026taubenchlilt}, and user-simulation work changes what the simulated user does \citep{shim2025noncollaborative,yang2026rutbench,he2025traitbasis}; we keep the simulator fixed and alter only what the agent reads.
+For Portuguese, evaluations target chat quality and variety bias \citep{prosa2026,p3b3_2026}, and rule-based dialect transformation has been used to stress-test English systems \citep{ziems2023multivalue}.
+Appendix~\ref{app:rw} discusses each work in more detail.
 
 \section{Conclusion}
 Holding content fixed and changing only how a customer writes, we found no evidence that informal Brazilian Portuguese makes four low- or zero-cost tool-calling agents fail more often on average.
@@ -349,6 +316,62 @@ The analyses of O5 and O6 subsets, O7 and echo for the new agents use the script
 
 \paragraph{Fourth agent.}
 A fourth plan (\texttt{6216086}), committed before its data and after the results of the other three agents were known, added Nemotron 3 Ultra through the free tier with the same design, hypotheses H1--H3 and Holm correction across all nine primary comparisons. The 50 conversations of this model from the first run stay excluded; all of its conversations in the paper are new. It was run with one trial per condition first and extended to three because no condition had step- or error-limit endings. The free tier allowed about one 50-conversation chunk per day, and the run paused twice when the operating system blocked the project's interpreter; eight conversations that ended in infrastructure errors were re-run once with the same seeds and all completed, so none was excluded.
+
+\section{Additional Analyses}
+\label{app:extra}
+
+\paragraph{Run-to-run noise.}
+To gauge run-to-run noise, we ran Qwen 3.7 Flash's standard condition once more with fresh seeds: its success was 0.780, 2.7 points below the mean of the original three trials (95\% CI $-12.0$ to $+6.7$).
+The interval allows a fresh run of an unchanged condition to differ from the original mean by up to 12 points, more than any surface or inference difference we report, so differences of a few points, including the $-5.3$-point surface difference of this agent, are within run-to-run variation; this single-trial rerun cannot measure the noise of \passk{}, so we treat the \passk{} result as one to be confirmed.
+
+\paragraph{Amount and date subsets.}
+On the tasks where each operator fired (secondary, low power), GLM 5.3 Flash and Qwen 3.7 Flash had positive point estimates for amounts ($+4.8$, $-3.2$ to $+12.7$, 21 tasks; $+7.4$, $-9.3$ to $+25.9$, 18 tasks) and dates ($+1.4$, $0.0$ to $+4.2$, 24 tasks; $+5.3$, $-6.7$ to $+18.7$, 25 tasks).
+GPT-5 nano had negative point estimates on both subsets: $-9.5$ points for amounts ($-20.6$ to $+1.6$, 21 tasks) and $-7.9$ for dates ($-20.6$ to $+3.2$, 21 tasks).
+Both intervals include zero, but they leave room for drops of about 20 points on these subsets for the weakest agent.
+Nemotron 3 Ultra had the clearest subset result: on the 22 tasks where amounts were rewritten its success was 13.6 points lower ($-22.7$ to $-4.5$), an interval that excludes zero, and on the 26 date tasks 6.4 points lower ($-15.4$ to $+2.6$). These subset analyses are exploratory, uncorrected for multiple comparisons, heterogeneous across agents and based on about 20 tasks, so we read the amount result as a lead to test rather than a finding.
+
+\paragraph{Conversations that did not end normally.}
+No conversation of any agent ended in an infrastructure error.
+Thirteen GPT-5 nano conversations ended at the step limit (8) or after too many failed tool calls (5), spread over standard (6), surface (4) and inference (3); $\tau^2$ scores these as failures, and we kept them.
+Most failures do not involve perturbation at all: in the standard condition, 85 of GPT-5 nano's 92 failed conversations ended with a wrong final database state, 6 at the step or error limit and 1 without communicating required information; for GLM 5.3 Flash and Qwen 3.7 Flash, 19 of 21 and 27 of 29 failures were wrong database states. GPT-5 nano's low baseline therefore reflects the airline task itself rather than register, and we do not pool it with the other two agents.
+
+\paragraph{Unexpected writes.}
+Unexpected writes are the closest measure we have of acting wrongly, so we tested them after data collection (exploratory).
+Per conversation, accepted unexpected writes in standard, surface and inference were 0.09, 0.13 and 0.08 for GLM 5.3 Flash, 0.32, 0.39 and 0.26 for Qwen 3.7 Flash, and 1.04, 1.21 and 0.91 for GPT-5 nano; rejected ones were rarer (at most 0.44 per conversation).
+The point estimate under surface perturbation was higher than standard for three agents and equal for Nemotron 3 Ultra, but no paired difference was detectable: $+0.03$ accepted writes per conversation for GLM 5.3 Flash (95\% CI $-0.06$ to $+0.15$), $+0.07$ for Qwen 3.7 Flash ($-0.06$ to $+0.21$), $+0.17$ for GPT-5 nano ($-0.15$ to $+0.53$) and $0.00$ for Nemotron 3 Ultra ($-0.09$ to $+0.09$).
+Pooling the four agents by task, a post-hoc analysis gives $+0.07$ ($-0.02$ to $+0.18$).
+We therefore cannot claim that surface form leads agents to issue more unneeded writes, but the point estimate was higher under surface perturbation for three of the four agents, which makes this the measure most worth testing with more tasks.
+
+\paragraph{Echo.}
+The simulator reads the agent's replies, which may repeat perturbed forms; if the simulator then adopted them, the conditions would differ in content as well as form.
+We counted later simulator turns, in the simulator's unperturbed text, that contain a form an operator had introduced earlier in the same conversation.
+Rates were low for all agents: 1.9--4.3\% of later turns for discourse markers (O3), at most 0.5\% for the other surface operators, and at most 2.0\% for inference operators (0\% for amounts and dates with GLM 5.3 Flash, Qwen 3.7 Flash and Nemotron 3 Ultra).
+For comparison, forms produced by O2 and O3 occur naturally in 24--44\% and 9--19\% of later simulator turns in the standard condition.
+This measure was defined after data collection (Appendix~\ref{app:prereg}).
+
+\section{Extended Related Work}
+\label{app:rw}
+
+\paragraph{Robustness of tool-calling agents.}
+\citet{rabinovich2025robustness} test whether function-calling models produce the same call when the request is paraphrased or tool descriptions change.
+AgentRobustBench \citep{zhou2026agentrobustbench} applies 22 perturbations to single-turn function calling; its observation perturbations, which include typos and query paraphrases, reduce accuracy by less than 5\%, against roughly 40\% for its reward perturbations.
+ToolRobustBench \citep{zheng2026toolrobustbench} perturbs each stage of tool calling and finds tool-output perturbations the most damaging.
+AgentNoiseBench \citep{wang2026agentnoisebench} injects user-side ambiguity, topic shifts, contradictions and redundancy, and tool-side noise, into multi-turn tasks including $\tau^2$-bench, and finds tool-side noise more damaging.
+AgentPerturb \citep{xu2026agentperturb} removes, adds or corrupts information in task files and finds missing user information the most damaging.
+\citet{amorim2026trigger} applies meaning-preserving transformations to single tool-calling prompts for two open models and finds English-to-Portuguese language switching the most disruptive, altering behaviour in up to 41\% of tasks, mostly in the arguments; we instead hold the language fixed and vary register within Portuguese, inside multi-turn conversations.
+Our finding that form-only changes to user text cost little agrees with the small effect of observation perturbations in AgentRobustBench.
+We differ in three ways: we study register in a language other than English, we separate meaning-preserving form changes from changes that require inference, and we perturb inside a live conversation while keeping the simulator's memory clean.
+
+\paragraph{Multilingual conversational agents.}
+$\tau$-bench-LILT \citep{uhlig2026taubenchlilt} localizes $\tau^3$-bench into German, Korean, Turkish and Farsi and reports large drops relative to English; $\tau^2$ language packs include Brazilian Portuguese.
+These localize content into standard written language; we hold the language fixed and vary register.
+
+\paragraph{User simulation.}
+Simulated users can be made non-collaborative \citep{shim2025noncollaborative}. RUT-Bench \citep{yang2026rutbench} evaluates tool calling under ideal and non-ideal simulated users, such as ambiguous, uncooperative or shifting ones, across single- and multi-turn dialogues. $\tau$-Trait \citep{he2025traitbasis} steers the user simulator in activation space towards traits such as impatience, incoherence or skepticism, across $\tau$-bench domains, and finds that agents degrade. Both change what the simulated user does; we instead keep the simulator's behaviour fixed and alter only the written form the agent reads, in Brazilian Portuguese.
+
+\paragraph{Dialect and variety robustness; Portuguese evaluation.}
+Rule-based dialect transformation has been used to stress-test English NLP systems \citep{ziems2023multivalue}.
+For Portuguese, Prosa evaluates models on real Brazilian user chats \citep{prosa2026} and P3B3 measures European versus Brazilian variety bias \citep{p3b3_2026}.
 
 \section{Operator Details}
 \label{app:operators}
