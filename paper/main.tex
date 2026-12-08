@@ -1,4 +1,4 @@
-% Draft 4 -- three low-cost agents, intensity stress test and round-3 corrections. Remaining \todo{} items are
+% Draft 5 -- four low- or zero-cost agents (Nemotron 3 Ultra free added). Remaining \todo{} items are
 % NOT done (human validation, operator calibration). Do not cite this draft.
 \documentclass[11pt]{article}
 \usepackage[review]{acl}   % switch to [final] for arXiv / camera-ready
@@ -29,12 +29,12 @@ Customer-facing LLM agents increasingly execute actions such as bookings, cancel
 Agent benchmarks, including their recent multilingual versions, still pose requests in standard written language, so we do not know whether informal register makes agents act wrongly.
 We introduce a perturbation layer for $\tau^2$-bench that rewrites only the form of each simulated customer turn while the simulator keeps the original, so the content of the conversation is unchanged and any effect can be attributed to form.
 We separate \emph{surface} operators, which preserve meaning (orthography, abbreviations, discourse markers, typos), from \emph{inference} operators, which keep the meaning recoverable but require the agent to resolve or confirm it (colloquial amounts, relative dates, a mistyped identifier).
-We test three low-cost agents (GLM 5.3 Flash, Qwen 3.7 Flash and GPT-5 nano) on the 50 Brazilian Portuguese airline tasks (3 trials per task and condition, 1{,}500 conversations), with hypotheses and analyses fixed before each run.
-No agent showed a detectable change in mean task success for either class: differences ranged from $-5.3$ to $0.0$ points for surface and from $-0.7$ to $+2.7$ for inference, and every 95\% interval included zero.
+We test four low- or zero-cost agents (GLM 5.3 Flash, Qwen 3.7 Flash, GPT-5 nano and the free tier of Nemotron 3 Ultra) on the 50 Brazilian Portuguese airline tasks (3 trials per task and condition, 1{,}950 conversations), with hypotheses and analyses fixed before each run.
+No agent showed a detectable change in mean task success for either class: differences ranged from $-5.3$ to $0.0$ points for surface and from $-2.7$ to $+2.7$ for inference, and every 95\% interval included zero.
 In a secondary measure, Qwen 3.7 Flash solved fewer tasks in all three trials under surface perturbation (\passk{} $-20$ points, 95\% CI $-32$ to $-8$).
-A mistyped identifier never changed a wrong record: two agents never wrote with it, and GPT-5 nano's six attempts (4\%) were rejected because the identifier did not exist.
+A mistyped identifier never changed a wrong record: three agents never wrote with it, and GPT-5 nano's six attempts (4\%) were rejected because the identifier did not exist.
 Surface perturbation at maximum intensity left GLM 5.3 Flash's success unchanged ($0.0$ points, $-4.7$ to $+6.0$), while deleting about 30\% of the words lowered it by 16 points ($-26.0$ to $-6.7$, one trial), so the setup does register a drop when content is lost.
-We release the operators, the simulator wrapper and all trajectories so that other agents can be tested the same way.
+We will release the operators, the simulator wrapper and all trajectories so that other agents can be tested the same way.
 \end{abstract}
 
 \section{Introduction}
@@ -58,19 +58,19 @@ Operators fall into two classes (\S\ref{sec:operators}).
 Surface operators change spelling and register but not meaning.
 Inference operators keep the meaning recoverable but move it into a form the agent must resolve (\ex{500 conto}, \ex{depois de amanhã}) or that is wrong once and corrected later (a user or reservation identifier with one character changed, which a careful agent should notice before acting).
 
-We focus on low-cost models: an agent conversation needs many model calls, and at list prices one of our conversations cost between about US\$0.005 and US\$0.02 (\S\ref{sec:setup}).
-In an evaluation of three of them, GLM 5.3 Flash, Qwen 3.7 Flash and GPT-5 nano, on all 50 airline tasks of the Brazilian Portuguese pack, with hypotheses and analyses fixed before each run, we found no detectable change in mean task success under informal register (Figure~\ref{fig:main}).
-For surface operators the paired difference from standard text ranged from $-5.3$ to $0.0$ points; for two agents the 95\% interval stays within $\pm$10 points, while for Qwen 3.7 Flash it reaches $-11.3$, and this agent also solved fewer tasks consistently across trials.
-For inference operators differences ranged from $-0.7$ to $+2.7$ points.
-The clearest behavioural finding concerns identifiers: all three agents often passed a mistyped identifier to a tool, yet no record was changed. GLM 5.3 Flash and Qwen 3.7 Flash never wrote with it; GLM 5.3 Flash, the only agent for which we measured it, read the failed lookup and asked the customer in 111 of 114 cases; GPT-5 nano wrote with it six times, mostly without any earlier lookup, and every write was rejected only because the identifier did not exist.
+We focus on low-cost models: an agent conversation needs many model calls, and at list prices one of our conversations cost between about US\$0.002, with a free agent, and US\$0.02 (\S\ref{sec:setup}).
+In an evaluation of four of them, GLM 5.3 Flash, Qwen 3.7 Flash, GPT-5 nano and the free Nemotron 3 Ultra, on all 50 airline tasks of the Brazilian Portuguese pack, with hypotheses and analyses fixed before each run, we found no detectable change in mean task success under informal register (Figure~\ref{fig:main}).
+For surface operators the paired difference from standard text ranged from $-5.3$ to $0.0$ points; for three agents the 95\% interval stays within $\pm$10 points, while for Qwen 3.7 Flash it reaches $-11.3$, and this agent also solved fewer tasks consistently across trials.
+For inference operators differences ranged from $-2.7$ to $+2.7$ points; only on the subset of tasks with rewritten amounts did one agent, Nemotron 3 Ultra, show a drop whose interval excludes zero (secondary and uncorrected).
+The clearest behavioural finding concerns identifiers: all four agents often passed a mistyped identifier to a tool, yet no record was changed. GLM 5.3 Flash, Qwen 3.7 Flash and Nemotron 3 Ultra never wrote with it; GLM 5.3 Flash, the only agent for which we measured it, read the failed lookup and asked the customer in 111 of 114 cases; GPT-5 nano wrote with it six times, mostly without any earlier lookup, and every write was rejected only because the identifier did not exist.
 An intensity stress test, surface perturbation at maximum intensity, did not change the first agent's success either; since typos and abbreviations are benign by construction, this alone does not show that the setup can detect a real effect, but a destructive control that deleted about 30\% of the words lowered its success by 16 points.
-These are results for three low-cost agents and one domain, and we report them as bounds rather than as a general claim of robustness.
+These are results for four low- or zero-cost agents and one domain, and we report them as bounds rather than as a general claim of robustness.
 
 Our contributions are:
 \begin{itemize}
   \item A taxonomy of seven informal Brazilian Portuguese operators split into surface and inference classes, with deterministic, seeded implementations that never alter identifiers, amounts or dates unless that is the operator's purpose (\S\ref{sec:operators}).
   \item A user-simulator wrapper for $\tau^2$-bench that shows the agent a perturbed turn while the simulator keeps the original, so effects are attributable to form; and two design rules found in pilots that prevent the setup from penalizing correct behaviour (\S\ref{sec:operators}, \S\ref{sec:method}).
-  \item An evaluation of three low-cost agents with hypotheses fixed in advance, paired bootstrap intervals and an intensity stress test, which separates task success from wrong-record actions and bounds the effect of informal register (\S\ref{sec:results}).
+  \item An evaluation of four low- or zero-cost agents with hypotheses fixed in advance, paired bootstrap intervals and an intensity stress test, which separates task success from wrong-record actions and bounds the effect of informal register (\S\ref{sec:results}).
 \end{itemize}
 
 \section{Background}
@@ -308,8 +308,8 @@ Rule-based dialect transformation has been used to stress-test English NLP syste
 For Portuguese, Prosa evaluates models on real Brazilian user chats \citep{prosa2026} and P3B3 measures European versus Brazilian variety bias \citep{p3b3_2026}.
 
 \section{Conclusion}
-Holding content fixed and changing only how a customer writes, we found no evidence that informal Brazilian Portuguese makes three low-cost tool-calling agents fail more often on average.
-The picture is not uniform: for Qwen 3.7 Flash we cannot exclude a surface-form drop of up to 11 points, and it solved fewer tasks consistently across trials; for GPT-5 nano, the weakest agent, the estimates for amounts and dates point downwards.
+Holding content fixed and changing only how a customer writes, we found no evidence that informal Brazilian Portuguese makes four low- or zero-cost tool-calling agents fail more often on average.
+The picture is not uniform: for Qwen 3.7 Flash we cannot exclude a surface-form drop of up to 11 points, and it solved fewer tasks consistently across trials; for GPT-5 nano, the weakest agent, the estimates for amounts and dates point downwards, and for Nemotron 3 Ultra the drop on tasks with colloquial amounts excluded zero in a secondary analysis.
 When the informal text hid an error, a mistyped identifier, no agent changed a wrong record, but for the weakest agent this was because the tool rejected unknown identifiers, not because the agent checked; the few altered identifiers that matched existing flight numbers were not acted on, and silent matches of user or reservation identifiers remain untested.
 Maximum-intensity surface perturbation did not move the first agent, but deleting words lowered its success by 16 points, so the setup detects drops of that size; running destructive controls on all agents and with more trials would show the smallest effect it can detect.
 The perturbation layer makes the same test cheap to repeat for other agents, domains and languages.
