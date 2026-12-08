@@ -22,7 +22,8 @@ _LATEX = {"\\": r"\textbackslash{}", "_": r"\_", "%": r"\%", "&": r"\&", "#": r"
 
 
 def tex(s: str) -> str:
-    return "".join(_LATEX.get(ch, ch) for ch in s)
+    # The ellipsis character is missing from the Times italic font used by the ACL style.
+    return "".join(_LATEX.get(ch, ch) for ch in s).replace("…", r"\ldots{}")
 
 
 def clip(s: str) -> str:
