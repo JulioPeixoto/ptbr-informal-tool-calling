@@ -159,14 +159,14 @@ A second run, fixed in a later commit (\texttt{213ea46}) after the first agent's
 
 \paragraph{Tasks, models and conditions.}
 All 50 airline tasks of the Brazilian Portuguese $\tau^2$ pack, in three conditions: \emph{standard} (no perturbation), \emph{surface} (O1--O4) and \emph{inference} (O5--O7).
-We test three low-cost agents from three providers: GLM 5.3 Flash (\texttt{z-ai/glm-5.3-flash}), Qwen 3.7 Flash (\texttt{qwen/qwen3.7-flash}) and GPT-5 nano (\texttt{openai/gpt-5-nano}).
+We test four low- or zero-cost agents from four providers: GLM 5.3 Flash (\texttt{z-ai/glm-5.3-flash}), Qwen 3.7 Flash (\texttt{qwen/qwen3.7-flash}), GPT-5 nano (\texttt{openai/gpt-5-nano}) and Nemotron 3 Ultra through OpenRouter's free tier (\texttt{nvidia/nemotron-3-ultra-550b-a55b:free}, a 550B-parameter model that cost nothing to call; run between 23 November and 8 December 2026).
 We chose agents by availability on OpenRouter, tool-calling support and low price, within our budget. A fourth candidate, Llama 3.1 8B Instruct, solved 0 of 2 standard tasks in a smoke test and was excluded before the run, because a near-zero baseline leaves no room to measure a drop; excluding weak candidates favours agents that can already do the task.
 For the intensity stress test, a fourth condition, \emph{surface (heavy)}, applies O1--O4 at maximum intensity (lowercasing, accent removal, punctuation removal and every dictionary abbreviation always applied; prefix and suffix markers each with probability 0.9; typos in 15\% of words of four or more letters, against 5\% in \emph{surface}) and is run for GLM 5.3 Flash only. A third, smaller run added a destructive control, \emph{dropout}, which deletes each unprotected word with probability 0.3 (identifiers, numbers and control tokens survive) and so does not preserve meaning; it was run for GLM 5.3 Flash with one trial, on the seeds of standard trial 0, to test (H5) that it lowers success. In the same run we repeated Qwen 3.7 Flash's standard condition once with fresh seeds (simulator seed 103), to measure how much an unchanged condition varies between runs.
 The user simulator is fixed to DeepSeek V4 Flash (\texttt{deepseek/deepseek-v4-flash}), chosen in a pilot over \texttt{gpt-4.1-nano}, which looped until the step limit.
 The communicate-information judge, which $\tau^2$ uses for part of the reward, is pinned to \texttt{openai/gpt-5-mini} with low reasoning effort.\footnote{The $\tau^2$ default judge differs, so absolute scores are not comparable to the official leaderboard; comparisons between our conditions are.}
 All models are accessed through OpenRouter.
-Each task is run $k=3$ times per condition (trial $t$ uses simulator seed $100+t$ and perturbation seed $t$), for 150 conversations per agent and condition and 1{,}500 in total.
-At OpenRouter list prices on 23 November 2026, ignoring caching discounts and excluding the judge, one conversation cost about US\$0.006 with GLM 5.3 Flash, US\$0.005 with Qwen 3.7 Flash and US\$0.019 with GPT-5 nano (agent plus simulator). The first run cost about US\$2.65 in API fees and the second, with two agents and the stress test, about US\$7, which makes the study cheap to replicate.
+Tasks, policies, tools, database and success checks come from the Brazilian Portuguese pack of the $\tau^2$-bench repository at commit \texttt{c06b07d} (10 November 2026). Each task is run $k=3$ times per condition (trial $t$ uses simulator seed $100+t$ and perturbation seed $t$), for 150 conversations per agent and condition and 1{,}950 in the main analysis.
+At OpenRouter list prices on 23 November 2026, ignoring caching discounts and excluding the judge, one conversation cost about US\$0.006 with GLM 5.3 Flash, US\$0.005 with Qwen 3.7 Flash, US\$0.019 with GPT-5 nano and US\$0.002 with Nemotron 3 Ultra, whose free agent calls leave only the simulator (agent plus simulator). All runs, including pilots and controls, cost less than US\$15 in API fees, which makes the study cheap to replicate.
 
 \paragraph{Metrics.}
 Task success is the $\tau^2$ reward (0 or 1), averaged over the three trials of each task; \passk{} with $k=3$ counts tasks solved in all three trials.
@@ -174,7 +174,7 @@ For O7 we record whether the mistyped identifier appears in any tool call of the
 We also report the number of customer turns and \emph{unexpected writes}: write calls that match no expected action, split into \emph{accepted} (the tool executed them) and \emph{rejected} (the tool returned an error).
 
 \paragraph{Statistics.}
-Comparisons are paired by task: each condition is compared with \emph{standard} on the same tasks, with a paired bootstrap over tasks (10{,}000 resamples) for the difference in success and in \passk{}, and Holm correction across the seven primary comparisons (surface and inference for each agent, plus H4).
+Comparisons are paired by task: each condition is compared with \emph{standard} on the same tasks, with a paired bootstrap over tasks (10{,}000 resamples) for the difference in success and in \passk{}, and Holm correction across the nine primary comparisons (surface and inference for each of the four agents, plus H4).
 Multiple trials per task follow the recommendation of \citet{bjarnason2026randomness}, who show that single-run agent scores can shift by several points between runs.
 
 \section{Results}
