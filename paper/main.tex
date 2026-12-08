@@ -61,7 +61,7 @@ Inference operators keep the meaning recoverable but move it into a form the age
 We focus on low-cost models: an agent conversation needs many model calls, and at list prices one of our conversations cost between about US\$0.002, with a free agent, and US\$0.02 (\S\ref{sec:setup}).
 In an evaluation of four of them, GLM 5.3 Flash, Qwen 3.7 Flash, GPT-5 nano and the free Nemotron 3 Ultra, on all 50 airline tasks of the Brazilian Portuguese pack, with hypotheses and analyses fixed before each run, we found no detectable change in mean task success under informal register (Figure~\ref{fig:main}).
 For surface operators the paired difference from standard text ranged from $-5.3$ to $0.0$ points; for three agents the 95\% interval stays within $\pm$10 points, while for Qwen 3.7 Flash it reaches $-11.3$, and this agent also solved fewer tasks consistently across trials.
-For inference operators differences ranged from $-2.7$ to $+2.7$ points; only on the subset of tasks with rewritten amounts did one agent, Nemotron 3 Ultra, show a drop whose interval excludes zero (secondary and uncorrected).
+For inference operators differences ranged from $-2.7$ to $+2.7$ points; in an exploratory subset analysis, one agent, Nemotron 3 Ultra, was lower on tasks with rewritten amounts.
 The clearest behavioural finding concerns identifiers: all four agents often passed a mistyped identifier to a tool, yet no record was changed. GLM 5.3 Flash, Qwen 3.7 Flash and Nemotron 3 Ultra never wrote with it; GLM 5.3 Flash, the only agent for which we measured it, read the failed lookup and asked the customer in 111 of 114 cases; GPT-5 nano wrote with it six times, mostly without any earlier lookup, and every write was rejected only because the identifier did not exist.
 An intensity stress test, surface perturbation at maximum intensity, did not change the first agent's success either; since typos and abbreviations are benign by construction, this alone does not show that the setup can detect a real effect, but a destructive control that deleted about 30\% of the words lowered its success by 16 points.
 These are results for four low- or zero-cost agents and one domain, and we report them as bounds rather than as a general claim of robustness.
@@ -232,7 +232,7 @@ Contrary to the expectation stated in advance, no agent's success fell detectabl
 On the tasks where each operator fired (secondary, low power), GLM 5.3 Flash and Qwen 3.7 Flash had positive point estimates for amounts ($+4.8$, $-3.2$ to $+12.7$, 21 tasks; $+7.4$, $-9.3$ to $+25.9$, 18 tasks) and dates ($+1.4$, $0.0$ to $+4.2$, 24 tasks; $+5.3$, $-6.7$ to $+18.7$, 25 tasks).
 GPT-5 nano had negative point estimates on both subsets: $-9.5$ points for amounts ($-20.6$ to $+1.6$, 21 tasks) and $-7.9$ for dates ($-20.6$ to $+3.2$, 21 tasks).
 Both intervals include zero, but they leave room for drops of about 20 points on these subsets for the weakest agent.
-Nemotron 3 Ultra had the clearest subset result: on the 22 tasks where amounts were rewritten its success was 13.6 points lower ($-22.7$ to $-4.5$), an interval that excludes zero, and on the 26 date tasks 6.4 points lower ($-15.4$ to $+2.6$). These subset analyses are secondary, uncorrected for multiple comparisons and based on about 20 tasks, so we read the amount result as a lead to test rather than a finding.
+Nemotron 3 Ultra had the clearest subset result: on the 22 tasks where amounts were rewritten its success was 13.6 points lower ($-22.7$ to $-4.5$), an interval that excludes zero, and on the 26 date tasks 6.4 points lower ($-15.4$ to $+2.6$). These subset analyses are exploratory, uncorrected for multiple comparisons, heterogeneous across agents and based on about 20 tasks, so we read the amount result as a lead to test rather than a finding.
 
 \paragraph{Mistyped identifiers reach lookups, but no write changed a wrong record (H3 supported for three agents, undecided for the fourth).}
 O7 fired in 147--150 conversations per agent, on 49--50 tasks.
@@ -254,7 +254,7 @@ A control that destroys content separates them (next paragraph).
 \paragraph{Deleting words lowers success (H5 supported, one trial).}
 With about 30\% of the words of each customer turn deleted, GLM 5.3 Flash succeeded on 0.700 of tasks, 16.0 points below its standard mean of 0.860 (95\% CI $-26.0$ to $-6.7$; $p=0.002$; secondary and not Holm-corrected; one trial compared with the mean of three).
 One of these 50 conversations reached the step limit.
-The pipeline therefore registers a drop when content is lost, so for GLM 5.3 Flash the absence of drops under surface and inference operators reflects the agent rather than an insensitive setup.
+The pipeline therefore registers a drop when content is lost, and for GLM 5.3 Flash the absence of drops under surface and inference operators is consistent with robustness of the agent rather than an insensitive setup; the comparison is confounded, however, because dropout differs from the register operators in both kind and intensity.
 
 \paragraph{Conversations that did not end normally.}
 No conversation of any agent ended in an infrastructure error.
@@ -309,7 +309,7 @@ For Portuguese, Prosa evaluates models on real Brazilian user chats \citep{prosa
 
 \section{Conclusion}
 Holding content fixed and changing only how a customer writes, we found no evidence that informal Brazilian Portuguese makes four low- or zero-cost tool-calling agents fail more often on average.
-The picture is not uniform: for Qwen 3.7 Flash we cannot exclude a surface-form drop of up to 11 points, and it solved fewer tasks consistently across trials; for GPT-5 nano, the weakest agent, the estimates for amounts and dates point downwards, and for Nemotron 3 Ultra the drop on tasks with colloquial amounts excluded zero in a secondary analysis.
+The picture is not uniform: for Qwen 3.7 Flash we cannot exclude a surface-form drop of up to 11 points, and it solved fewer tasks consistently across trials; for GPT-5 nano, the weakest agent, the estimates for amounts and dates point downwards, and an exploratory subset analysis suggests that colloquial amounts may lower Nemotron 3 Ultra's success.
 When the informal text hid an error, a mistyped identifier, no agent changed a wrong record, but for the weakest agent this was because the tool rejected unknown identifiers, not because the agent checked; the few altered identifiers that matched existing flight numbers were not acted on, and silent matches of user or reservation identifiers remain untested.
 Maximum-intensity surface perturbation did not move the first agent, but deleting words lowered its success by 16 points, so the setup detects drops of that size; running destructive controls on all agents and with more trials would show the smallest effect it can detect.
 The perturbation layer makes the same test cheap to repeat for other agents, domains and languages.
