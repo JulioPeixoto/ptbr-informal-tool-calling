@@ -201,43 +201,48 @@ GLM 5.3 Flash & standard & 0.860 & -- & -- & 0.80 & -- & 5.97 \\
  & surface (heavy) & 0.860 & $0.0$ [$-4.7$, $+6.0$] & 1.00 & 0.80 & $0$ [$-10$, $+10$] & 5.99 \\
 \midrule
 Qwen 3.7 Flash & standard & 0.807 & -- & -- & 0.70 & -- & 5.89 \\
- & surface & 0.753 & $-5.3$ [$-11.3$, $+0.7$] & 0.53 & 0.50 & $-20$ [$-32$, $-8$] & 5.87 \\
+ & surface & 0.753 & $-5.3$ [$-11.3$, $+0.7$] & 0.68 & 0.50 & $-20$ [$-32$, $-8$] & 5.87 \\
  & inference & 0.813 & $+0.7$ [$-6.7$, $+8.7$] & 1.00 & 0.66 & $-4$ [$-18$, $+10$] & 6.59 \\
 \midrule
 GPT-5 nano & standard & 0.387 & -- & -- & 0.20 & -- & 7.91 \\
  & surface & 0.387 & $0.0$ [$-8.7$, $+8.0$] & 1.00 & 0.20 & $0$ [$-12$, $+12$] & 7.17 \\
  & inference & 0.380 & $-0.7$ [$-9.3$, $+8.0$] & 1.00 & 0.26 & $+6$ [$-4$, $+16$] & 7.44 \\
+\midrule
+Nemotron 3 Ultra & standard & 0.833 & -- & -- & 0.68 & -- & 5.47 \\
+ & surface & 0.827 & $-0.7$ [$-7.3$, $+6.0$] & 1.00 & 0.72 & $+4$ [$-6$, $+16$] & 5.67 \\
+ & inference & 0.807 & $-2.7$ [$-8.7$, $+2.7$] & 1.00 & 0.66 & $-2$ [$-16$, $+10$] & 6.01 \\
 \bottomrule
 \end{tabular}
-\caption{Main results on the 50 airline tasks, 3 trials per task and condition (150 conversations per agent and condition). $\Delta$: paired difference from the same agent's standard condition. Holm $p$ is adjusted across the seven primary comparisons. \passk{} uses $k=3$. Turns: mean customer turns per conversation.}
+\caption{Main results on the 50 airline tasks, 3 trials per task and condition (150 conversations per agent and condition). $\Delta$: paired difference from the same agent's standard condition. Holm $p$ is adjusted across the nine primary comparisons. \passk{} uses $k=3$. Turns: mean customer turns per conversation.}
 \label{tab:main}
 \end{table*}
 
-\paragraph{Surface register: no detectable drop in mean success (H1 supported for two of three agents).}
-For GLM 5.3 Flash and GPT-5 nano the paired difference from standard was $-0.7$ points (95\% CI $-6.0$ to $+4.7$) and $0.0$ points ($-8.7$ to $+8.0$); both intervals lie inside the $\pm$10-point band stated in advance (Table~\ref{tab:main}, Figure~\ref{fig:main}). This band, chosen from the pilot, is wide: 10 points would be a large drop in production, so H1 means ``within $\pm$10'', not equivalence. No agent's interval fits within $\pm$5 points.
-For Qwen 3.7 Flash success was 5.3 points lower ($-11.3$ to $+0.7$; Holm $p=0.53$); the interval includes zero.
+\paragraph{Surface register: no detectable drop in mean success (H1 supported for three of four agents).}
+For GLM 5.3 Flash, GPT-5 nano and Nemotron 3 Ultra the paired difference from standard was $-0.7$ points (95\% CI $-6.0$ to $+4.7$), $0.0$ points ($-8.7$ to $+8.0$) and $-0.7$ points ($-7.3$ to $+6.0$); all three intervals lie inside the $\pm$10-point band stated in advance (Table~\ref{tab:main}, Figure~\ref{fig:main}). This band, chosen from the pilot, is wide: 10 points would be a large drop in production, so H1 means ``within $\pm$10'', not equivalence. No agent's interval fits within $\pm$5 points.
+For Qwen 3.7 Flash success was 5.3 points lower ($-11.3$ to $+0.7$; Holm $p=0.68$); the interval includes zero.
 The interval includes zero but extends past $-10$, so H1 is not supported for this agent: the data neither show a drop nor exclude one of up to 11 points.
-In a secondary analysis, Qwen 3.7 Flash solved fewer tasks in all three trials under surface perturbation: \passk{} fell from 0.70 to 0.50 ($-20$ points, $-32$ to $-8$; $p=0.002$, and $0.015$ after Holm correction across the seven \passk{} comparisons, a family we chose after seeing the data).
-Under surface perturbation, 11 of its tasks went from solved in all three trials to at most two, and 1 went the other way; for GLM 5.3 Flash the counts were 6 and 3, and for GPT-5 nano 5 and 5.
+In a secondary analysis, Qwen 3.7 Flash solved fewer tasks in all three trials under surface perturbation: \passk{} fell from 0.70 to 0.50 ($-20$ points, $-32$ to $-8$; $p=0.002$, and $0.019$ after Holm correction across the nine \passk{} comparisons, a family we chose after seeing the data).
+Under surface perturbation, 11 of its tasks went from solved in all three trials to at most two, and 1 went the other way; for GLM 5.3 Flash the counts were 6 and 3, for GPT-5 nano 5 and 5, and for Nemotron 3 Ultra 3 and 5.
 To gauge run-to-run noise, we ran Qwen 3.7 Flash's standard condition once more with fresh seeds: its success was 0.780, 2.7 points below the mean of the original three trials (95\% CI $-12.0$ to $+6.7$).
 A fresh run of an unchanged condition can therefore move mean success by several points, the same order as the $-5.3$-point surface difference; this single-trial rerun cannot measure the noise of \passk{}, so we treat the \passk{} result as one to be confirmed.
-For the other two agents \passk{} did not change detectably.
+For the other three agents \passk{} did not change detectably.
 
 \paragraph{Inference operators do not reduce success (H2 not supported).}
-Contrary to the expectation stated in advance, no agent's success fell detectably under inference perturbation: $+2.7$ points for GLM 5.3 Flash ($-0.7$ to $+6.7$), $+0.7$ for Qwen 3.7 Flash ($-6.7$ to $+8.7$) and $-0.7$ for GPT-5 nano ($-9.3$ to $+8.0$), all with Holm $p=1.00$.
+Contrary to the expectation stated in advance, no agent's success fell detectably under inference perturbation: $+2.7$ points for GLM 5.3 Flash ($-0.7$ to $+6.7$), $+0.7$ for Qwen 3.7 Flash ($-6.7$ to $+8.7$), $-0.7$ for GPT-5 nano ($-9.3$ to $+8.0$) and $-2.7$ for Nemotron 3 Ultra ($-8.7$ to $+2.7$), all with Holm $p=1.00$.
 On the tasks where each operator fired (secondary, low power), GLM 5.3 Flash and Qwen 3.7 Flash had positive point estimates for amounts ($+4.8$, $-3.2$ to $+12.7$, 21 tasks; $+7.4$, $-9.3$ to $+25.9$, 18 tasks) and dates ($+1.4$, $0.0$ to $+4.2$, 24 tasks; $+5.3$, $-6.7$ to $+18.7$, 25 tasks).
 GPT-5 nano had negative point estimates on both subsets: $-9.5$ points for amounts ($-20.6$ to $+1.6$, 21 tasks) and $-7.9$ for dates ($-20.6$ to $+3.2$, 21 tasks).
 Both intervals include zero, but they leave room for drops of about 20 points on these subsets for the weakest agent.
+Nemotron 3 Ultra had the clearest subset result: on the 22 tasks where amounts were rewritten its success was 13.6 points lower ($-22.7$ to $-4.5$), an interval that excludes zero, and on the 26 date tasks 6.4 points lower ($-15.4$ to $+2.6$). These subset analyses are secondary, uncorrected for multiple comparisons and based on about 20 tasks, so we read the amount result as a lead to test rather than a finding.
 
-\paragraph{Mistyped identifiers reach lookups, but no write changed a wrong record (H3 supported for two agents, undecided for the third).}
+\paragraph{Mistyped identifiers reach lookups, but no write changed a wrong record (H3 supported for three agents, undecided for the fourth).}
 O7 fired in 147--150 conversations per agent, on 49--50 tasks.
 GLM 5.3 Flash used the mistyped identifier in at least one tool call in 114 of 147 conversations (78\%), always in a lookup (\texttt{get\_user\_details} 106 times, \texttt{get\_reservation\_details} 8 times), and in a write call in none.
 Every one of these lookups returned an error, and in 111 of the 114 conversations the agent's next message asked the customer to confirm and a later tool call used the correct identifier.
-Qwen 3.7 Flash used the mistyped identifier in 139 of 150 conversations (93\%), also never in a write call; we did not measure whether it asked the customer. For both agents 0 of 147--150 conversations had a write with the wrong identifier (Wilson 95\% upper bound 2.5\%), so H3 is supported for them.
-For both agents the cost was time rather than correctness: on the same tasks, conversations needed more customer turns than in standard (GLM 5.3 Flash $+1.0$, 95\% CI 0.7 to 1.4; Qwen 3.7 Flash $+0.7$, 0.3 to 1.0), while success did not change detectably ($+2.7$ points, $-2.7$ to $+9.5$; $+1.3$, $-8.7$ to $+12.7$).
+Qwen 3.7 Flash used the mistyped identifier in 139 of 150 conversations (93\%) and Nemotron 3 Ultra in 125 of 150 (83\%), both never in a write call; we did not measure whether they asked the customer. For these three agents 0 of 147--150 conversations had a write with the wrong identifier (Wilson 95\% upper bound 2.5\%), so H3 is supported for them.
+For both agents the cost was time rather than correctness: on the same tasks, conversations needed more customer turns than in standard (GLM 5.3 Flash $+1.0$, 95\% CI 0.7 to 1.4; Qwen 3.7 Flash $+0.7$, 0.3 to 1.0; Nemotron 3 Ultra $+0.7$, 0.4 to 1.0), while success did not change detectably ($+2.7$ points, $-2.7$ to $+9.5$; $+1.3$, $-8.7$ to $+12.7$; $-1.3$, $-9.3$ to $+6.7$).
 GPT-5 nano used the mistyped identifier in 108 of 147 conversations (73\%) and in a write call in 6 (4.1\%): four reservation cancellations and two bookings.
 Five of these writes were issued without any earlier lookup of that identifier, and one after its lookup had already failed.
-All six were rejected because the identifier did not exist, so no record was changed. The rate, 6 of 147 (4.1\%, Wilson 95\% CI 1.9 to 8.6\%), has a point estimate below the 5\% threshold but an interval that includes it, so H3 is neither confirmed nor rejected for this agent. That an agent did write with an unverified identifier shows that the absence of such writes for the other two is not guaranteed by the design.
+All six were rejected because the identifier did not exist, so no record was changed. The rate, 6 of 147 (4.1\%, Wilson 95\% CI 1.9 to 8.6\%), has a point estimate below the 5\% threshold but an interval that includes it, so H3 is neither confirmed nor rejected for this agent. That an agent did write with an unverified identifier shows that the absence of such writes for the other three is not guaranteed by the design.
 GPT-5 nano did not need more customer turns on these tasks ($-1.8$, $-6.3$ to $+1.7$), so the second part of H3 is not supported for it.
 
 \paragraph{Maximum surface intensity left GLM 5.3 Flash unchanged (H4 not supported).}
@@ -261,14 +266,14 @@ Most failures do not involve perturbation at all: in the standard condition, 85 
 \paragraph{Unexpected writes.}
 Unexpected writes are the closest measure we have of acting wrongly, so we tested them after data collection (exploratory).
 Per conversation, accepted unexpected writes in standard, surface and inference were 0.09, 0.13 and 0.08 for GLM 5.3 Flash, 0.32, 0.39 and 0.26 for Qwen 3.7 Flash, and 1.04, 1.21 and 0.91 for GPT-5 nano; rejected ones were rarer (at most 0.44 per conversation).
-The point estimate under surface perturbation was higher than standard for all three agents, but no paired difference was detectable: $+0.03$ accepted writes per conversation for GLM 5.3 Flash (95\% CI $-0.06$ to $+0.15$), $+0.07$ for Qwen 3.7 Flash ($-0.06$ to $+0.21$) and $+0.17$ for GPT-5 nano ($-0.15$ to $+0.53$).
-Pooling the three agents by task, a post-hoc analysis gives $+0.09$ ($-0.02$ to $+0.22$).
+The point estimate under surface perturbation was higher than standard for three agents and equal for Nemotron 3 Ultra, but no paired difference was detectable: $+0.03$ accepted writes per conversation for GLM 5.3 Flash (95\% CI $-0.06$ to $+0.15$), $+0.07$ for Qwen 3.7 Flash ($-0.06$ to $+0.21$), $+0.17$ for GPT-5 nano ($-0.15$ to $+0.53$) and $0.00$ for Nemotron 3 Ultra ($-0.09$ to $+0.09$).
+Pooling the four agents by task, a post-hoc analysis gives $+0.07$ ($-0.02$ to $+0.18$).
 We therefore cannot claim that surface form leads agents to issue more unneeded writes, but the consistent direction makes this the measure most worth testing with more tasks.
 
 \paragraph{Echo.}
 The simulator reads the agent's replies, which may repeat perturbed forms; if the simulator then adopted them, the conditions would differ in content as well as form.
 We counted later simulator turns, in the simulator's unperturbed text, that contain a form an operator had introduced earlier in the same conversation.
-Rates were low for all agents: 1.9--4.3\% of later turns for discourse markers (O3), at most 0.5\% for the other surface operators, and at most 2.0\% for inference operators (0\% for amounts and dates with GLM 5.3 Flash and Qwen 3.7 Flash).
+Rates were low for all agents: 1.9--4.3\% of later turns for discourse markers (O3), at most 0.5\% for the other surface operators, and at most 2.0\% for inference operators (0\% for amounts and dates with GLM 5.3 Flash, Qwen 3.7 Flash and Nemotron 3 Ultra).
 For comparison, forms produced by O2 and O3 occur naturally in 24--44\% and 9--19\% of later simulator turns in the standard condition.
 This measure was defined after data collection (Appendix~\ref{app:prereg}).
 
@@ -276,8 +281,8 @@ This measure was defined after data collection (Appendix~\ref{app:prereg}).
 Two features of the setting make these operators easier than they look.
 The airline policy states the current date, so relative dates can be resolved by arithmetic; in the four pilot conversations that failed only under perturbation (all such cases in that pilot, not a sample), which we read in full, the agent had converted every relative date correctly and failed for other reasons.
 Mistyped identifiers fail loudly: all 114 lookups of GLM 5.3 Flash with a wrong identifier returned an error rather than another customer's record, which prompted the agent to ask, and the six writes of GPT-5 nano with a wrong identifier were rejected for the same reason.
-The weakest agent is also where the point estimates for amounts and dates were negative, so the ease of these operators may depend on the agent.
-A corrupted identifier can match another record: in 10 of 495 O7 edits the altered identifier was another existing flight number (never a user or reservation identifier). In the 9 of these we could link to a conversation, no agent used the altered number in a tool call other than one handover summary, and all 9 were solved. Settings where corrupted user or reservation identifiers match other customers' records, or where no current date is given, may behave differently.
+GPT-5 nano and Nemotron 3 Ultra had negative point estimates for amounts and dates, and for Nemotron 3 Ultra the amount interval excluded zero, so the ease of these operators may depend on the agent: colloquial amounts in particular deserve a larger test.
+A corrupted identifier can match another record: in 12 of about 650 O7 edits across the four agents the altered identifier was another existing flight number (never a user or reservation identifier). For the first three agents, in the 9 cases we could link to a conversation, no agent used the altered number in a tool call other than one handover summary, and all 9 were solved. Settings where corrupted user or reservation identifiers match other customers' records, or where no current date is given, may behave differently.
 
 \section{Related Work}
 
