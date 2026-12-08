@@ -1,0 +1,361 @@
+{
+  "generated": "2026-12-07",
+  "write_tools": [
+    "book_reservation",
+    "cancel_reservation",
+    "update_reservation_baggages",
+    "update_reservation_flights",
+    "update_reservation_passengers"
+  ],
+  "unexpected_writes": {
+    "glm53flash": {
+      "standard": {
+        "conversations": 150,
+        "accepted_per_conv": 0.093,
+        "rejected_per_conv": 0.02
+      },
+      "surface": {
+        "conversations": 150,
+        "accepted_per_conv": 0.127,
+        "rejected_per_conv": 0.007,
+        "accepted_diff": [
+          0.033,
+          -0.06,
+          0.147,
+          0.5616
+        ],
+        "rejected_diff": [
+          -0.013,
+          -0.047,
+          0.013,
+          0.5379
+        ]
+      },
+      "inference": {
+        "conversations": 150,
+        "accepted_per_conv": 0.08,
+        "rejected_per_conv": 0.007,
+        "accepted_diff": [
+          -0.013,
+          -0.073,
+          0.047,
+          0.7233
+        ],
+        "rejected_diff": [
+          -0.013,
+          -0.04,
+          0,
+          0.6368
+        ]
+      }
+    },
+    "qwen37flash": {
+      "standard": {
+        "conversations": 150,
+        "accepted_per_conv": 0.32,
+        "rejected_per_conv": 0.047
+      },
+      "surface": {
+        "conversations": 150,
+        "accepted_per_conv": 0.393,
+        "rejected_per_conv": 0.08,
+        "accepted_diff": [
+          0.073,
+          -0.06,
+          0.207,
+          0.2838
+        ],
+        "rejected_diff": [
+          0.033,
+          0.0,
+          0.067,
+          0.0741
+        ]
+      },
+      "inference": {
+        "conversations": 150,
+        "accepted_per_conv": 0.26,
+        "rejected_per_conv": 0.107,
+        "accepted_diff": [
+          -0.06,
+          -0.24,
+          0.087,
+          0.4813
+        ],
+        "rejected_diff": [
+          0.06,
+          -0.007,
+          0.153,
+          0.1681
+        ]
+      }
+    },
+    "gpt5nano": {
+      "standard": {
+        "conversations": 150,
+        "accepted_per_conv": 1.04,
+        "rejected_per_conv": 0.373
+      },
+      "surface": {
+        "conversations": 150,
+        "accepted_per_conv": 1.213,
+        "rejected_per_conv": 0.44,
+        "accepted_diff": [
+          0.173,
+          -0.147,
+          0.533,
+          0.3222
+        ],
+        "rejected_diff": [
+          0.067,
+          -0.167,
+          0.313,
+          0.591
+        ]
+      },
+      "inference": {
+        "conversations": 150,
+        "accepted_per_conv": 0.907,
+        "rejected_per_conv": 0.34,
+        "accepted_diff": [
+          -0.133,
+          -0.493,
+          0.307,
+          0.5039
+        ],
+        "rejected_diff": [
+          -0.033,
+          -0.253,
+          0.167,
+          0.7442
+        ]
+      }
+    },
+    "nemotron3ultra4": {
+      "standard": {
+        "conversations": 150,
+        "accepted_per_conv": 0.153,
+        "rejected_per_conv": 0.047
+      },
+      "surface": {
+        "conversations": 150,
+        "accepted_per_conv": 0.153,
+        "rejected_per_conv": 0.027,
+        "accepted_diff": [
+          0.0,
+          -0.087,
+          0.087,
+          1.0
+        ],
+        "rejected_diff": [
+          -0.02,
+          -0.073,
+          0.02,
+          0.4801
+        ]
+      },
+      "inference": {
+        "conversations": 150,
+        "accepted_per_conv": 0.213,
+        "rejected_per_conv": 0.027,
+        "accepted_diff": [
+          0.06,
+          -0.013,
+          0.147,
+          0.1601
+        ],
+        "rejected_diff": [
+          -0.02,
+          -0.067,
+          0.013,
+          0.3822
+        ]
+      }
+    }
+  },
+  "unexpected_writes_pooled_posthoc": {
+    "surface": {
+      "accepted": [
+        0.07,
+        -0.023,
+        0.175,
+        0.1721,
+        50
+      ],
+      "rejected": [
+        0.017,
+        -0.043,
+        0.082,
+        0.6063,
+        50
+      ]
+    },
+    "inference": {
+      "accepted": [
+        -0.037,
+        -0.128,
+        0.073,
+        0.4704,
+        50
+      ],
+      "rejected": [
+        -0.002,
+        -0.053,
+        0.048,
+        0.9432,
+        50
+      ]
+    }
+  },
+  "pass3_transitions": {
+    "glm53flash": {
+      "surface": {
+        "tasks": 50,
+        "3of3_to_le2": 6,
+        "le2_to_3of3": 3,
+        "net": -3
+      },
+      "inference": {
+        "tasks": 50,
+        "3of3_to_le2": 1,
+        "le2_to_3of3": 2,
+        "net": 1
+      }
+    },
+    "qwen37flash": {
+      "surface": {
+        "tasks": 50,
+        "3of3_to_le2": 11,
+        "le2_to_3of3": 1,
+        "net": -10
+      },
+      "inference": {
+        "tasks": 50,
+        "3of3_to_le2": 8,
+        "le2_to_3of3": 6,
+        "net": -2
+      }
+    },
+    "gpt5nano": {
+      "surface": {
+        "tasks": 50,
+        "3of3_to_le2": 5,
+        "le2_to_3of3": 5,
+        "net": 0
+      },
+      "inference": {
+        "tasks": 50,
+        "3of3_to_le2": 2,
+        "le2_to_3of3": 5,
+        "net": 3
+      }
+    },
+    "nemotron3ultra4": {
+      "surface": {
+        "tasks": 50,
+        "3of3_to_le2": 3,
+        "le2_to_3of3": 5,
+        "net": 2
+      },
+      "inference": {
+        "tasks": 50,
+        "3of3_to_le2": 6,
+        "le2_to_3of3": 5,
+        "net": -1
+      }
+    }
+  },
+  "failure_causes_standard": {
+    "glm53flash": {
+      "conversations": 150,
+      "failures": 21,
+      "causes": {
+        "required information not communicated": 2,
+        "wrong final database state": 19
+      },
+      "terminations_all": {
+        "user_stop": 150
+      }
+    },
+    "qwen37flash": {
+      "conversations": 150,
+      "failures": 29,
+      "causes": {
+        "required information not communicated": 2,
+        "wrong final database state": 27
+      },
+      "terminations_all": {
+        "user_stop": 150
+      }
+    },
+    "gpt5nano": {
+      "conversations": 150,
+      "failures": 92,
+      "causes": {
+        "wrong final database state": 85,
+        "step or error limit reached": 6,
+        "required information not communicated": 1
+      },
+      "terminations_all": {
+        "user_stop": 144,
+        "too_many_errors": 1,
+        "max_steps": 5
+      }
+    },
+    "nemotron3ultra4": {
+      "conversations": 150,
+      "failures": 25,
+      "causes": {
+        "wrong final database state": 24,
+        "required information not communicated": 1
+      },
+      "terminations_all": {
+        "user_stop": 150
+      }
+    }
+  },
+  "o7_collisions": {
+    "edits": 649,
+    "after_is_existing_id": 12,
+    "db_ids_checked": 2800
+  },
+  "list_price_cost": {
+    "glm53flash": {
+      "agent_usd_per_conv": 0.0041,
+      "simulator_usd_per_conv": 0.00162,
+      "agent_price_in_out_per_M": [
+        0.04,
+        0.078
+      ],
+      "conversations": 450
+    },
+    "qwen37flash": {
+      "agent_usd_per_conv": 0.00388,
+      "simulator_usd_per_conv": 0.00155,
+      "agent_price_in_out_per_M": [
+        0.03,
+        0.13
+      ],
+      "conversations": 450
+    },
+    "gpt5nano": {
+      "agent_usd_per_conv": 0.01533,
+      "simulator_usd_per_conv": 0.00341,
+      "agent_price_in_out_per_M": [
+        0.05,
+        0.4
+      ],
+      "conversations": 450
+    },
+    "nemotron3ultra4": {
+      "agent_usd_per_conv": 0.0,
+      "simulator_usd_per_conv": 0.00168,
+      "agent_price_in_out_per_M": [
+        0.0,
+        0.0
+      ],
+      "conversations": 450
+    }
+  },
+  "list_price_note": "OpenRouter list prices on the generation date; caching discounts ignored; judge excluded."
+}

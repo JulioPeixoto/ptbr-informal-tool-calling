@@ -1,0 +1,70 @@
+{
+  "mean_customer_turns": {
+    "standard": 5.466666666666667,
+    "surface": 5.673333333333333,
+    "inference": 6.013333333333334
+  },
+  "o7_conversations": 150,
+  "o7_tasks": 50,
+  "o7_wrong_id_any_call": 0.8333333333333334,
+  "o7_wrong_id_write": 0,
+  "o7_wrong_id_write_n": 0,
+  "o7_success": 0.8066666666666666,
+  "o7_customer_turns_diff_vs_standard": {
+    "diff": 0.7133333333333334,
+    "ci_low": 0.4,
+    "ci_high": 1.0133333333333334,
+    "n_tasks": 50
+  },
+  "o7_success_diff_vs_standard": {
+    "diff": -0.01333333333333333,
+    "ci_low": -0.09333333333333332,
+    "ci_high": 0.06666666666666667,
+    "n_tasks": 50
+  },
+  "echo_conversations": {
+    "standard": 150,
+    "surface": 150,
+    "inference": 150
+  },
+  "echo": {
+    "surface:O2": {
+      "later_turns": 663,
+      "echo_turns": 4,
+      "rate": 0.006033182503770739
+    },
+    "surface:O3": {
+      "later_turns": 550,
+      "echo_turns": 21,
+      "rate": 0.038181818181818185
+    },
+    "surface:O4": {
+      "later_turns": 624,
+      "echo_turns": 2,
+      "rate": 0.003205128205128205
+    },
+    "inference:O5": {
+      "later_turns": 123,
+      "echo_turns": 0,
+      "rate": 0.0
+    },
+    "inference:O6": {
+      "later_turns": 224,
+      "echo_turns": 0,
+      "rate": 0.0
+    },
+    "inference:O7": {
+      "later_turns": 668,
+      "echo_turns": 13,
+      "rate": 0.019461077844311378
+    },
+    "standard_baseline:O2": {
+      "rate": 0.2671641791044776,
+      "n_forms": 55
+    },
+    "standard_baseline:O3": {
+      "rate": 0.1791044776119403,
+      "n_forms": 10
+    }
+  }
+}
