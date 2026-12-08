@@ -315,9 +315,10 @@ Maximum-intensity surface perturbation did not move the first agent, but deletin
 The perturbation layer makes the same test cheap to repeat for other agents, domains and languages.
 
 \section*{Limitations}
-\paragraph{Scope.} Three low-cost agents and one domain (airline, 50 tasks, with US-style policies even when localized); no larger model was tested, results may differ for other models and policies, and the amount and date subsets have little power. GPT-5 nano's low baseline (39\%) leaves less room to measure a drop.
+\paragraph{Scope.} Four low- or zero-cost agents and one domain (airline, 50 tasks, with US-style policies even when localized); no frontier commercial model was tested, results may differ for other models and policies, and the amount and date subsets have little power. GPT-5 nano's low baseline (39\%) leaves less room to measure a drop.
 \paragraph{Sensitivity.} The destructive control that shows the setup can register a drop was run for one agent with one trial; the other two agents were not tested with it, and we do not know the smallest effect of form the setup would detect.
 \paragraph{Simulation.} Customers are simulated by one LLM, and the operators are rules whose probabilities were not calibrated against real customer text; no human has yet rated the perturbed turns for naturalness or meaning preservation.
+\paragraph{Free endpoint.} Nemotron 3 Ultra was called through OpenRouter's free tier (\texttt{nvidia/nemotron-3-ultra-550b-a55b:free}, 23 November to 8 December 2026); free endpoints can change, be rate-limited differently or disappear, so its results may not be reproducible with the same identifier later.
 \paragraph{Identifiers.} A wrong user or reservation identifier makes the lookup fail visibly in $\tau^2$; altered identifiers matched another existing record only for flight numbers (10 of 495 edits), so silent matches of other customers' records are untested.
 \paragraph{Measurement.} Clarification is measured only for O7, as a question mark in the agent's next message after the failed lookup; absolute scores use a pinned judge and are not comparable to the official leaderboard.
 
@@ -345,6 +346,9 @@ It added Qwen 3.7 Flash and GPT-5 nano with the same tasks, simulator, judge, se
 Llama 3.1 8B Instruct was excluded after a two-task smoke test, as the plan records.
 The second run had no infrastructure errors; the 13 GPT-5 nano conversations that hit the step or tool-error limit are agent failures under $\tau^2$'s rules, not exclusions.
 The analyses of O5 and O6 subsets, O7 and echo for the new agents use the scripts of the first run unchanged.
+
+\paragraph{Fourth agent.}
+A fourth plan (\texttt{6216086}), committed before its data and after the results of the other three agents were known, added Nemotron 3 Ultra through the free tier with the same design, hypotheses H1--H3 and Holm correction across all nine primary comparisons. The 50 conversations of this model from the first run stay excluded; all of its conversations in the paper are new. It was run with one trial per condition first and extended to three because no condition had step- or error-limit endings. The free tier allowed about one 50-conversation chunk per day, and the run paused twice when the operating system blocked the project's interpreter; eight conversations that ended in infrastructure errors were re-run once with the same seeds and all completed, so none was excluded.
 
 \section{Operator Details}
 \label{app:operators}
