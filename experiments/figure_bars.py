@@ -22,6 +22,7 @@ AGENTS = {  # tag -> (display name, family colour)
     "glm53flash": ("GLM 5.3 Flash", "#2563eb"),
     "qwen37flash": ("Qwen 3.7 Flash", "#f97316"),
     "gpt5nano": ("GPT-5 nano", "#10a37f"),
+    "nemotron3ultra4": ("Nemotron 3 Ultra (free)", "#7c3aed"),
 }
 CONDITIONS = [  # key -> (label, alpha, hatch)
     ("standard", "standard", 1.00, ""),
